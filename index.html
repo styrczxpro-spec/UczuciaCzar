@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080a16">
+  <meta name="description" content="Krótkie wiadomości i wierszyki zapisane wśród gwiazd.">
+  <title>Uczucia Czar</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --night: #080a16;
+      --surface: #101321;
+      --text: #f4f0eb;
+      --muted: #b6b5c1;
+      --red: #ff334f;
+      --pink: #ff8c9a;
+      --line: rgba(255, 51, 79, .72);
+      --serif: Georgia, 'Times New Roman', serif;
+      --sans: 'Trebuchet MS', 'Segoe UI', sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(ellipse at 15% 12%, rgba(78, 46, 99, .30), transparent 34rem),
+        radial-gradient(ellipse at 88% 52%, rgba(92, 24, 53, .19), transparent 38rem),
+        radial-gradient(1px 1px at 12% 24%, #fff 98%, transparent),
+        radial-gradient(1px 1px at 84% 11%, #d8d6ff 98%, transparent),
+        radial-gradient(1px 1px at 71% 82%, #fff 98%, transparent),
+        radial-gradient(2px 2px at 40% 64%, #f3a9c1 98%, transparent),
+        radial-gradient(1px 1px at 93% 39%, #fff 98%, transparent),
+        radial-gradient(1px 1px at 29% 91%, #d8d6ff 98%, transparent),
+        var(--night);
+      background-size: auto, auto, 240px 220px, 310px 270px, 370px 330px, 440px 390px, 520px 470px, 610px 560px, auto;
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+    }
+
+    a { color: inherit; }
+
+    .page-shell {
+      width: min(1080px, calc(100% - 48px));
+      margin-inline: auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 76px;
+      border-bottom: 1px solid rgba(255, 255, 255, .12);
+    }
+
+    .wordmark {
+      color: var(--pink);
+      font-family: var(--serif);
+      font-size: 17px;
+      text-decoration: none;
+    }
+
+    .nav-links { display: flex; gap: 28px; }
+    .nav-links a { color: var(--muted); font-size: 13px; text-decoration: none; }
+    .nav-links a:hover, .nav-links a:focus-visible { color: var(--text); }
+
+    .intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 210px;
+      align-items: end;
+      gap: 32px;
+      padding: 76px 0 38px;
+      animation: arrive .7s ease-out both;
+    }
+
+    .eyebrow {
+      margin: 0 0 13px;
+      color: var(--pink);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      max-width: 700px;
+      margin-bottom: 14px;
+      font-family: var(--serif);
+      font-size: clamp(40px, 6vw, 68px);
+      font-weight: 400;
+      line-height: 1.04;
+    }
+
+    .intro-copy { max-width: 530px; margin-bottom: 0; color: var(--muted); }
+
+    .orbit-note {
+      justify-self: end;
+      padding: 12px 0 12px 18px;
+      border-left: 1px solid var(--red);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .orbit-note strong { display: block; color: var(--text); font-size: 14px; font-weight: 500; }
+
+    .messages {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      padding-bottom: 74px;
+    }
+
+    .message {
+      min-height: 226px;
+      padding: 23px 22px;
+      border: 1px solid var(--line);
+      background: linear-gradient(145deg, rgba(26, 19, 34, .94), rgba(12, 14, 27, .88));
+      box-shadow: 0 0 12px rgba(255, 51, 79, .14), inset 0 0 18px rgba(255, 51, 79, .035);
+      animation: arrive .65s ease-out both;
+    }
+    .message:nth-child(2) { animation-delay: .10s; }
+    .message:nth-child(3) { animation-delay: .20s; }
+
+    .message-top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 22px; }
+    .message-category { color: var(--pink); font-size: 10px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    .message-number { color: #858391; font-size: 11px; }
+    .message h2 { margin-bottom: 12px; font-family: var(--serif); font-size: 22px; font-weight: 400; }
+    .message p { margin-bottom: 0; color: #cbc8d0; font-size: 14px; }
+
+    .details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 52px;
+      padding: 28px 0 62px;
+      border-top: 1px solid rgba(255, 255, 255, .15);
+    }
+
+    .section-label { margin-bottom: 10px; color: var(--pink); font-size: 10px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
+    .details h2 { margin-bottom: 12px; font-family: var(--serif); font-size: 25px; font-weight: 400; }
+    .details p { margin-bottom: 8px; color: var(--muted); font-size: 13px; }
+    .detail-value { color: var(--text); }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      padding: 24px 0 52px;
+      border-top: 1px solid rgba(255, 255, 255, .15);
+    }
+    .steps-heading { grid-column: 1 / -1; margin-bottom: 0; font-family: var(--serif); font-size: 25px; font-weight: 400; }
+    .step-number { display: block; margin-bottom: 8px; color: var(--red); font-family: var(--serif); font-size: 22px; }
+    .step h3 { margin-bottom: 5px; font-size: 13px; font-weight: 600; }
+    .step p { max-width: 270px; margin-bottom: 0; color: var(--muted); font-size: 12px; }
+
+    footer { display: flex; justify-content: space-between; gap: 16px; padding: 18px 0 24px; border-top: 1px solid rgba(255, 255, 255, .12); color: #858391; font-size: 11px; }
+
+    @keyframes arrive {
+      from { opacity: 0; transform: translateY(9px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 760px) {
+      .intro { grid-template-columns: 1fr; padding-top: 58px; }
+      .orbit-note { justify-self: start; }
+      .messages { grid-template-columns: 1fr; padding-bottom: 52px; }
+      .message { min-height: 0; }
+      .details { gap: 32px; }
+    }
+
+    @media (max-width: 520px) {
+      .page-shell { width: min(100% - 32px, 1080px); }
+      .topbar { min-height: 66px; }
+      .nav-links { gap: 14px; }
+      .nav-links a { font-size: 11px; }
+      .details { grid-template-columns: 1fr; gap: 28px; }
+      .steps { grid-template-columns: 1fr; gap: 22px; }
+      .steps-heading { grid-column: auto; }
+      footer { flex-direction: column; gap: 4px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+  <style>
+    :root {
+      --ink: #101019;
+      --muted-ink: #aeadb9;
+      --cream: #f3ede8;
+      --red: #f34b62;
+      --line: rgba(255, 255, 255, .15);
+      --display: 'Cormorant Garamond', Georgia, serif;
+      --body: 'Trebuchet MS', 'Segoe UI', sans-serif;
+    }
+
+    body { min-width: 320px; background: #080a16; color: var(--cream); font-family: var(--body); }
+    button, input, select, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid #ff9ba8; outline-offset: 3px; }
+    .shop-wrap { width: min(1240px, calc(100% - 56px)); margin-inline: auto; }
+    .announcement { padding: 8px 16px; background: #b72a40; color: white; text-align: center; font-size: 11px; letter-spacing: .04em; }
+    .shop-header { position: sticky; z-index: 8; top: 0; background: rgba(8, 10, 22, .93); border-bottom: 1px solid var(--line); backdrop-filter: blur(16px); }
+    .shop-nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { color: var(--cream); font: 23px/1 var(--display); text-decoration: none; white-space: nowrap; }
+    .brand span { color: #ff8898; }
+    .nav-menu { display: flex; align-items: center; gap: 23px; }
+    .nav-menu a { color: #d2cbd0; font-size: 12px; text-decoration: none; transition: color .2s; }
+    .nav-menu a:hover { color: white; }
+    .nav-actions { display: flex; align-items: center; gap: 12px; }
+    .search-box { display: flex; align-items: center; width: 190px; border-bottom: 1px solid #62535b; }
+    .search-box input { width: 100%; padding: 9px 4px; border: 0; background: transparent; color: white; font-size: 12px; outline: none; }
+    .search-box input::placeholder { color: #9e98a2; }
+    .cart-trigger, .button-primary, .button-quiet, .filter-chip, .category-tile, .text-link { cursor: pointer; }
+    .cart-trigger { padding: 10px 0 10px 10px; border: 0; background: none; color: white; font-size: 12px; white-space: nowrap; }
+    .cart-count { display: inline-grid; min-width: 20px; height: 20px; margin-left: 4px; place-items: center; border-radius: 50%; background: var(--red); font-size: 10px; }
+
+    .shop-hero { position: relative; display: flex; min-height: 610px; align-items: center; overflow: hidden; background: #17101a; }
+    .hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 48%; }
+    .hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(9, 8, 17, .88), rgba(13, 8, 18, .58) 48%, rgba(12, 9, 17, .06)), linear-gradient(0deg, rgba(8, 10, 22, .42), transparent 55%); }
+    .hero-content { position: relative; z-index: 1; width: min(1240px, calc(100% - 56px)); margin: 0 auto; padding: 70px 0 90px; }
+    .hero-kicker, .section-kicker { color: #ff9cab; font-size: 10px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+    .hero-content h1 { max-width: 700px; margin: 18px 0 16px; color: white; font: 400 clamp(54px, 8vw, 98px)/.91 var(--display); }
+    .hero-content p:not(.hero-kicker) { max-width: 430px; margin-bottom: 28px; color: #e4dce0; font-size: 14px; line-height: 1.8; }
+    .button-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border: 1px solid var(--red); background: var(--red); color: white; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-decoration: none; text-transform: uppercase; transition: background .2s, border-color .2s, transform .2s; }
+    .button-primary:hover { transform: translateY(-2px); border-color: #ff7184; background: #d93651; }
+    .hero-footnote { display: block; margin-top: 25px; color: #e2d3d7; font-size: 10px; letter-spacing: .05em; }
+    .trust-line { display: flex; justify-content: center; gap: clamp(18px, 5vw, 70px); padding: 20px 24px; border-bottom: 1px solid var(--line); color: #d4cbd0; font-size: 10px; letter-spacing: .08em; text-align: center; text-transform: uppercase; }
+
+    .shop-section { padding: 78px 0; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
+    .section-head h2, .editorial-copy h2, .quote-section h2, .story-copy h2, .newsletter-copy h2 { margin: 6px 0 0; color: var(--cream); font: 400 clamp(32px, 4vw, 48px)/1.05 var(--display); }
+    .section-intro { max-width: 380px; margin: 0; color: var(--muted-ink); font-size: 12px; line-height: 1.8; }
+    .category-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .category-tile { position: relative; display: flex; min-height: 190px; align-items: end; overflow: hidden; padding: 19px; border: 1px solid rgba(255,255,255,.12); background: #17131b; text-align: left; }
+    .category-tile::before { position: absolute; inset: 0; background-image: var(--tile-image); background-position: center; background-size: cover; content: ''; opacity: .58; transition: transform .5s, opacity .3s; }
+    .category-tile::after { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8, 8, 15, .92), transparent 75%); content: ''; }
+    .category-tile:hover::before { transform: scale(1.05); opacity: .82; }
+    .category-tile span { position: relative; z-index: 1; color: white; font: 25px var(--display); }
+    .category-tile small { display: block; margin-top: 3px; color: #e6d8dc; font: 10px var(--body); }
+
+    .catalog-section { padding-top: 58px; background: #0d0e19; }
+    .catalog-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin: 24px 0; }
+    .filter-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .filter-chip { padding: 8px 12px; border: 1px solid #46414b; border-radius: 0; background: transparent; color: #c9c1c6; font-size: 10px; transition: .2s; }
+    .filter-chip[aria-pressed="true"], .filter-chip:hover { border-color: var(--red); background: rgba(243, 75, 98, .12); color: white; }
+    .select-filters { display: flex; gap: 8px; }
+    .select-filters select, .dialog-field select { min-height: 36px; padding: 0 28px 0 10px; border: 1px solid #514b55; background: #15151f; color: #e9e0e3; font-size: 10px; }
+    .product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 14px; }
+    .product-card { min-width: 0; }
+    .product-photo-wrap { position: relative; overflow: hidden; aspect-ratio: 4 / 4.6; background: #1b1820; }
+    .product-photo { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+    .product-card:hover .product-photo { transform: scale(1.035); }
+    .product-badge { position: absolute; top: 10px; left: 10px; padding: 5px 8px; background: #f3ede8; color: #18131a; font-size: 8px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .product-info { padding: 12px 1px 0; }
+    .product-meta { display: flex; justify-content: space-between; gap: 8px; color: #b5aeb7; font-size: 9px; }
+    .product-info h3 { margin: 6px 0 4px; color: var(--cream); font: 22px/1.05 var(--display); }
+    .product-description { min-height: 34px; margin: 0 0 10px; color: #aaa6b2; font-size: 10px; line-height: 1.6; }
+    .product-buyline { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .product-price { color: white; font-size: 12px; font-weight: 700; }
+    .product-price del { margin-left: 4px; color: #918b96; font-size: 10px; font-weight: 400; }
+    .text-link { padding: 5px 0; border: 0; background: none; color: #ff9cab; font-size: 9px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .empty-state { grid-column: 1 / -1; padding: 50px 20px; border: 1px solid var(--line); color: var(--muted-ink); text-align: center; }
+
+    .editorial-band { display: grid; grid-template-columns: 1fr 1fr; min-height: 420px; background: #19101a; }
+    .editorial-image { min-height: 360px; background: url('https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=1200&q=85') center/cover; }
+    .editorial-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 56px clamp(28px, 7vw, 100px); }
+    .editorial-copy p:not(.section-kicker) { max-width: 430px; margin: 18px 0 24px; color: #c0b6c0; font-size: 12px; line-height: 1.9; }
+    .sale-stamp { color: #ff9cab; font: 20px var(--display); }
+    .quote-section { padding: 78px 0; text-align: center; }
+    .quote-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; margin-top: 32px; text-align: left; }
+    .quote-card { padding: 19px 0; border-top: 1px solid rgba(255, 124, 145, .45); }
+    .quote-stars { color: #ff8796; font-size: 11px; letter-spacing: .12em; }
+    .quote-card blockquote { margin: 12px 0; color: #e5dfe3; font: 21px/1.3 var(--display); }
+    .quote-card p { color: #a8a2ad; font-size: 9px; }
+    .disclaimer { color: #9d96a2; font-size: 9px; }
+
+    .story-band { display: grid; grid-template-columns: 1fr 1fr; background: #17121a; }
+    .story-photo { min-height: 380px; background: url('https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1200&q=85') center/cover; }
+    .story-copy { align-self: center; padding: 50px clamp(28px, 7vw, 100px); }
+    .story-copy p:not(.section-kicker) { max-width: 460px; color: #bbb3bd; font-size: 12px; line-height: 1.9; }
+    .blog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 26px; }
+    .blog-card { padding: 18px 0 0; border-top: 1px solid var(--line); }
+    .blog-card small { color: #ff9cab; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+    .blog-card h3 { margin: 8px 0; font: 23px/1.1 var(--display); }
+    .blog-card p { margin: 0; color: var(--muted-ink); font-size: 10px; line-height: 1.7; }
+
+    .faq-section { padding: 65px 0; border-top: 1px solid var(--line); }
+    .faq-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px; margin-top: 20px; }
+    .faq-list details, .legal-list details { padding: 15px 0; border-bottom: 1px solid var(--line); }
+    .faq-list summary, .legal-list summary { color: #e9e1e5; font-size: 12px; cursor: pointer; }
+    .faq-list details p, .legal-list details p { margin: 10px 0 0; color: var(--muted-ink); font-size: 10px; line-height: 1.8; }
+    .newsletter { display: grid; grid-template-columns: 1fr minmax(280px, .8fr); align-items: center; gap: 35px; padding: 44px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .newsletter-copy h2 { font-size: 34px; }
+    .newsletter-copy p { max-width: 430px; margin: 9px 0 0; color: var(--muted-ink); font-size: 10px; }
+    .newsletter-form { display: flex; gap: 8px; }
+    .newsletter-form input { min-width: 0; flex: 1; padding: 0 12px; border: 1px solid #514b55; background: #13131d; color: white; font-size: 11px; }
+    .newsletter-form .button-primary { min-height: 42px; padding-inline: 14px; font-size: 9px; }
+    .shop-footer { padding: 46px 0 22px; border-top: 0; color: inherit; font-size: inherit; }
+    .footer-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 28px; }
+    .footer-brand p { max-width: 240px; margin-top: 12px; color: var(--muted-ink); font-size: 10px; line-height: 1.8; }
+    .footer-column h3 { margin: 0 0 12px; color: #ff9cab; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
+    .footer-column a, .footer-column p { display: block; margin: 7px 0; color: #bdb6c0; font-size: 10px; text-decoration: none; }
+    .footer-bottom { display: flex; justify-content: space-between; gap: 16px; margin-top: 36px; padding-top: 15px; border-top: 1px solid var(--line); color: #8e8994; font-size: 9px; }
+    .backend-note { margin: 20px 0 0; color: #8e8994; font-size: 9px; line-height: 1.7; }
+
+    dialog { max-width: min(900px, calc(100% - 28px)); max-height: min(90vh, 900px); padding: 0; overflow: auto; border: 1px solid rgba(255,255,255,.2); background: #11121d; color: var(--cream); }
+    dialog::backdrop { background: rgba(3, 4, 10, .76); backdrop-filter: blur(5px); }
+    .dialog-close { position: absolute; z-index: 2; top: 12px; right: 12px; width: 36px; height: 36px; border: 1px solid rgba(255,255,255,.28); background: rgba(10,10,18,.7); color: white; cursor: pointer; }
+    .product-dialog-layout { display: grid; grid-template-columns: .9fr 1.1fr; }
+    .dialog-image { width: 100%; height: 100%; min-height: 550px; object-fit: cover; background: #1a1720; }
+    .dialog-content { position: relative; padding: 34px; }
+    .dialog-content h2 { margin: 7px 38px 5px 0; font: 37px/1 var(--display); }
+    .dialog-price { margin-bottom: 14px; color: #ff98a6; font-size: 13px; }
+    .dialog-description { color: #c0b8c1; font-size: 11px; line-height: 1.75; }
+    .dialog-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+    .dialog-field { display: grid; gap: 5px; color: #c9c1c9; font-size: 9px; }
+    .dialog-field.full { grid-column: 1 / -1; }
+    .dialog-field input, .dialog-field textarea { width: 100%; min-height: 38px; padding: 9px; border: 1px solid #504a55; background: #191923; color: white; font-size: 11px; }
+    .dialog-field textarea { min-height: 74px; resize: vertical; }
+    .personal-preview { grid-column: 1 / -1; min-height: 74px; padding: 12px; border-left: 2px solid var(--red); background: #181720; color: #cfc4ca; font: 17px/1.4 var(--display); }
+    .product-dialog-layout .button-primary { grid-column: 1 / -1; width: 100%; }
+    .cart-dialog { width: min(540px, calc(100% - 28px)); padding: 26px; }
+    .cart-heading { display: flex; justify-content: space-between; align-items: start; }
+    .cart-heading h2, .checkout-dialog h2 { margin: 0 0 14px; font: 34px var(--display); }
+    .cart-list { display: grid; gap: 12px; max-height: 35vh; overflow: auto; }
+    .checkout-dialog {
+      width: min(740px, calc(100% - 28px));
+      padding: 28px 28px 18px;
+      border: 1px solid rgba(255, 255, 255, .18);
+      background: #090d16;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, .5);
+    }
+    .checkout-dialog .dialog-close {
+      top: 18px;
+      right: 18px;
+      width: 42px;
+      height: 42px;
+      border-color: rgba(255, 255, 255, .35);
+      background: rgba(255, 255, 255, .95);
+      color: #0b0d15;
+      font-size: 28px;
+      line-height: 1;
+    }
+    .checkout-dialog h2 {
+      margin: 0 46px 18px 0;
+      font: 400 clamp(40px, 5vw, 64px)/.95 var(--display);
+      letter-spacing: -.02em;
+      color: #f2efee;
+    }
+    .checkout-dialog .dialog-description {
+      margin: 0 0 18px;
+      color: rgba(236, 229, 232, .82);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .checkout-form {
+      display: grid;
+      gap: 18px;
+      margin-top: 0;
+    }
+    .checkout-form .dialog-field.full {
+      grid-column: 1 / -1;
+      gap: 8px;
+    }
+    .checkout-form label {
+      color: #d8d1d5;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .checkout-form .dialog-field input {
+      min-height: 54px;
+      padding: 16px 14px;
+      border: 2px solid rgba(243, 75, 98, .9);
+      background: rgba(9, 13, 22, .92);
+      color: #f4efef;
+      font-size: 15px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .02);
+    }
+    .checkout-form .dialog-field input::placeholder {
+      color: rgba(214, 205, 210, .7);
+    }
+    .checkout-form .button-primary {
+      width: 100%;
+      min-height: 52px;
+      margin-top: 4px;
+      border: 1px solid #f34b62;
+      background: #f34b62;
+      color: #fff;
+      font-size: 12px;
+      letter-spacing: .08em;
+    }
+    .checkout-form .button-primary:hover {
+      background: #d93851;
+      border-color: #ff6d82;
+    }
+    .form-notice { min-height: 22px; margin: 12px 0 0; color: #ff8ca0; font-size: 11px; }
+    .cart-row { display: grid; grid-template-columns: 62px 1fr auto; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .cart-row img { width: 62px; height: 72px; object-fit: cover; }
+    .cart-row h3 { margin: 0 0 4px; font: 19px var(--display); }
+    .cart-row p { margin: 0; color: var(--muted-ink); font-size: 9px; }
+    .cart-qty { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+    .cart-qty button, .remove-item { border: 1px solid #55505b; background: transparent; color: white; cursor: pointer; }
+    .cart-qty button { width: 23px; height: 23px; }
+    .remove-item { align-self: start; padding: 4px 6px; font-size: 9px; }
+    .coupon-row { display: flex; gap: 7px; margin: 14px 0; }
+    .coupon-row input { min-width: 0; flex: 1; padding: 8px; border: 1px solid #514b55; background: #191923; color: white; font-size: 10px; }
+    .button-quiet { padding: 8px 11px; border: 1px solid #514b55; background: transparent; color: #eee5e9; font-size: 9px; }
+    .cart-summary { padding: 12px 0; border-top: 1px solid var(--line); }
+    .cart-summary p { display: flex; justify-content: space-between; margin: 5px 0; color: #c4bdc7; font-size: 10px; }
+    .cart-notice, .form-notice { min-height: 16px; margin: 6px 0; color: #ff9cab; font-size: 9px; }
+    .cart-checkout { width: 100%; }
+    .checkout-dialog { width: min(560px, calc(100% - 28px)); padding: 28px; }
+    .checkout-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .checkout-form .dialog-field.full { grid-column: 1 / -1; }
+    .checkout-check { grid-column: 1 / -1; display: flex; align-items: start; gap: 8px; color: #bdb6c0; font-size: 9px; }
+    .checkout-form .button-primary { grid-column: 1 / -1; width: 100%; }
+    .site-toast { position: fixed; z-index: 20; right: 20px; bottom: 20px; max-width: min(360px, calc(100% - 40px)); padding: 13px 18px; border: 1px solid var(--red); background: #17111a; color: white; font-size: 11px; opacity: 0; pointer-events: none; transform: translateY(10px); transition: .25s; }
+    .site-toast.is-visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      .nav-menu { gap: 13px; }
+      .nav-menu a { font-size: 10px; }
+      .search-box { width: 140px; }
+      .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .footer-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .shop-wrap { width: min(100% - 32px, 1240px); }
+      .shop-nav { min-height: 66px; flex-wrap: wrap; gap: 0; padding: 11px 0; }
+      .brand { font-size: 21px; }
+      .nav-menu { order: 3; width: 100%; justify-content: space-between; gap: 7px; padding-top: 10px; }
+      .nav-menu a { font-size: 9px; }
+      .nav-actions { gap: 6px; }
+      .search-box { width: 110px; }
+      .search-box input { font-size: 10px; }
+      .cart-trigger { font-size: 10px; }
+      .announcement { font-size: 9px; }
+      .shop-hero { min-height: 560px; }
+      .hero-content { width: min(100% - 36px, 1240px); padding: 70px 0 86px; }
+      .hero-content h1 { font-size: clamp(54px, 15vw, 76px); }
+      .trust-line { flex-wrap: wrap; gap: 8px 18px; font-size: 8px; }
+      .shop-section { padding: 54px 0; }
+      .section-head { display: block; }
+      .section-intro { margin-top: 12px; }
+      .category-grid { gap: 8px; }
+      .category-tile { min-height: 142px; padding: 12px; }
+      .category-tile span { font-size: 21px; }
+      .catalog-tools { align-items: stretch; }
+      .filter-chips { gap: 5px; }
+      .filter-chip { padding: 7px 9px; font-size: 9px; }
+      .select-filters { width: 100%; }
+      .select-filters select { flex: 1; min-width: 0; }
+      .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 10px; }
+      .product-info h3 { font-size: 19px; }
+      .product-description { min-height: 46px; }
+      .product-buyline { align-items: flex-start; flex-direction: column; gap: 2px; }
+      .editorial-band, .story-band { grid-template-columns: 1fr; }
+      .editorial-image { min-height: 250px; }
+      .editorial-copy, .story-copy { padding: 38px 22px; }
+      .story-photo { min-height: 250px; }
+      .quote-grid, .blog-grid { grid-template-columns: 1fr; gap: 10px; }
+      .faq-list { grid-template-columns: 1fr; }
+      .newsletter { grid-template-columns: 1fr; gap: 18px; padding: 34px 0; }
+      .newsletter-form { flex-direction: column; }
+      .newsletter-form input { min-height: 42px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 24px 14px; }
+      .footer-bottom { flex-direction: column; gap: 7px; }
+      .product-dialog-layout { grid-template-columns: 1fr; }
+      .dialog-image { height: 230px; min-height: 0; }
+      .dialog-content { padding: 22px; }
+      .dialog-content h2 { font-size: 32px; }
+      .dialog-form, .checkout-form { grid-template-columns: 1fr; }
+      .dialog-field.full, .personal-preview, .product-dialog-layout .button-primary, .checkout-form .dialog-field.full, .checkout-check, .checkout-form .button-primary { grid-column: auto; }
+      .cart-dialog, .checkout-dialog { padding: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="announcement">Listy, które mówią więcej. Stworzone z myślą o ważnych chwilach.</div>
+  <header class="shop-header">
+    <div class="shop-wrap shop-nav">
+      <a class="brand" href="#start">Uczucia <span>Czar</span></a>
+      <nav class="nav-menu" aria-label="Nawigacja główna">
+        <a href="#kolekcje">Kolekcje</a><a href="#sklep">Sklep</a><a href="#historia">Nasza historia</a><a href="#faq">Pomoc</a>
+      </nav>
+      <div class="nav-actions">
+        <label class="search-box"><input id="search-input" type="search" aria-label="Szukaj produktów" placeholder="Szukaj listów..."></label>
+        <button class="cart-trigger" id="open-cart" type="button" aria-label="Otwórz koszyk">Koszyk <span class="cart-count" id="cart-count">0</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="shop-hero" id="start" aria-labelledby="hero-title">
+      <img class="hero-photo" src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=2200&q=90" alt="Kwiaty w miękkim, wieczornym świetle" fetchpriority="high">
+      <div class="hero-shade"></div>
+      <div class="hero-content">
+        <p class="hero-kicker">Papierowe gesty, prawdziwe emocje</p>
+        <h1 id="hero-title">Uczucia<br>Czar</h1>
+        <p>Listy, wiersze i drobne podarunki na chwile, które chcesz zatrzymać na dłużej. Personalizowane z troską, pakowane jak małe wspomnienie.</p>
+        <a class="button-primary" href="#sklep">Odkryj kolekcję</a>
+        <span class="hero-footnote">Krótkie serie. Ręczne wykończenie. Twoje słowa.</span>
+      </div>
+    </section>
+
+    <div class="trust-line" aria-label="Atuty kolekcji"><span>Pakowane z troską</span><span>Personalizacja każdego zamówienia</span><span>Małe serie, starannie wykonane</span></div>
+
+    <section class="shop-section shop-wrap" id="kolekcje">
+      <div class="section-head"><div><p class="section-kicker">Znajdź właściwe słowa</p><h2>Kolekcje na każdą okazję</h2></div><p class="section-intro">Od listu schowanego w butelce po zestaw „Otwórz, gdy…”. Wybierz formę, a resztę dopasuj do tej jednej osoby.</p></div>
+      <div class="category-grid">
+        <button class="category-tile" type="button" data-category="listy" style="--tile-image:url('https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=700&q=80')"><span>Listy<small>Miłosne, urodzinowe i osobiste</small></span></button>
+        <button class="category-tile" type="button" data-category="butelki" style="--tile-image:url('https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=700&q=80')"><span>Butelki z listami<small>Wiadomość do odkrycia</small></span></button>
+        <button class="category-tile" type="button" data-category="zestawy" style="--tile-image:url('https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=700&q=80')"><span>Zestawy prezentowe<small>Małe rytuały i ważne słowa</small></span></button>
+        <button class="category-tile" type="button" data-category="wiersze" style="--tile-image:url('https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=700&q=80')"><span>Wiersze<small>Na bliskość, odwagę i nowe początki</small></span></button>
+      </div>
+    </section>
+
+    <section class="shop-section catalog-section" id="sklep">
+      <div class="shop-wrap">
+        <div class="section-head"><div><p class="section-kicker">Ręcznie przygotowane</p><h2 id="catalog-title">Najczęściej wybierane</h2></div><p class="section-intro">Każdy projekt możesz spersonalizować. Otwórz produkt, aby wybrać okazję, dodatki i własną dedykację.</p></div>
+        <div class="catalog-tools">
+          <div class="filter-chips" role="group" aria-label="Filtruj według kategorii">
+            <button class="filter-chip" type="button" data-filter="all" aria-pressed="true">Wszystkie</button>
+            <button class="filter-chip" type="button" data-filter="listy" aria-pressed="false">Listy</button>
+            <button class="filter-chip" type="button" data-filter="butelki" aria-pressed="false">Butelki</button>
+            <button class="filter-chip" type="button" data-filter="zestawy" aria-pressed="false">Zestawy</button>
+            <button class="filter-chip" type="button" data-filter="wiersze" aria-pressed="false">Wiersze</button>
+          </div>
+          <div class="select-filters">
+            <select id="occasion-filter" aria-label="Filtruj według okazji"><option value="all">Każda okazja</option><option value="miłość">Miłość</option><option value="przeprosiny">Przeprosiny</option><option value="rocznica">Rocznica</option><option value="urodziny">Urodziny</option><option value="motywacja">Motywacja</option><option value="pocieszenie">Pocieszenie</option></select>
+            <select id="price-filter" aria-label="Filtruj według ceny"><option value="all">Każda cena</option><option value="50">Do 50 zł</option><option value="100">Do 100 zł</option><option value="150">Do 150 zł</option></select>
+          </div>
+        </div>
+        <div class="product-grid" id="product-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="editorial-band" id="nowosci">
+      <div class="editorial-image" role="img" aria-label="Starannie zapakowany prezent z wstążką"></div>
+      <div class="editorial-copy"><p class="section-kicker">Nowość · kolekcja chwil</p><p class="sale-stamp">Listy na później</p><h2>Otwórz, gdy tego potrzebujesz</h2><p>Sześć kopert na sześć różnych dni. Na tęsknotę, gorszy poranek, małe zwycięstwo i moment, w którym po prostu chcesz poczuć czyjąś bliskość.</p><a class="button-primary" href="#sklep" data-preset="zestawy">Poznaj zestawy</a></div>
+    </section>
+
+    <section class="shop-wrap quote-section" id="opinie">
+      <p class="section-kicker">Dobre słowa wracają</p><h2>Opinie o naszych listach</h2>
+      <div class="quote-grid">
+        <article class="quote-card"><div class="quote-stars" aria-label="5 gwiazdek">★★★★★</div><blockquote>„Miejsce na opinię klientki o personalizowanym liście.”</blockquote><p>Przykładowa treść · zastąp zweryfikowaną opinią</p></article>
+        <article class="quote-card"><div class="quote-stars" aria-label="5 gwiazdek">★★★★★</div><blockquote>„Miejsce na opinię o zestawie prezentowym.”</blockquote><p>Przykładowa treść · zastąp zweryfikowaną opinią</p></article>
+        <article class="quote-card"><div class="quote-stars" aria-label="5 gwiazdek">★★★★★</div><blockquote>„Miejsce na opinię o butelce z listem.”</blockquote><p>Przykładowa treść · zastąp zweryfikowaną opinią</p></article>
+      </div>
+      <p class="disclaimer">Opinie powyżej są placeholderami i nie pochodzą od klientów.</p>
+    </section>
+
+    <section class="story-band" id="historia">
+      <div class="story-photo" role="img" aria-label="Ręczne zapisywanie słów na papierze"></div>
+      <div class="story-copy"><p class="section-kicker">Kilka słów o nas</p><h2>Rzeczy, które warto powiedzieć na papierze</h2><p>Uczucia Czar powstały z prostego pomysłu: ważne słowa zasługują na coś więcej niż szybka wiadomość. Tworzymy papierowe upominki, które pomagają wyrazić uczucia własnym głosem.</p><p>Każdy projekt możesz dopasować do osoby, okazji i wspólnej historii. Wpisz imię, dodaj dedykację i wybierz detale, które sprawią, że prezent będzie naprawdę osobisty.</p><a class="text-link" href="#sklep">Zobacz kolekcję</a></div>
+    </section>
+
+    <section class="shop-section shop-wrap" id="inspiracje">
+      <div class="section-head"><div><p class="section-kicker">Zapisane na później</p><h2>Pomysły na ważne chwile</h2></div></div>
+      <div class="blog-grid"><article class="blog-card"><small>Inspiracje · 4 min</small><h3>Co napisać w liście na rocznicę?</h3><p>Zacznij od jednego wspomnienia. Konkretne drobiazgi mówią więcej niż wielkie deklaracje.</p></article><article class="blog-card"><small>Poradnik · 3 min</small><h3>Prezent na przeprosiny, który daje przestrzeń</h3><p>Najpierw szczerość, potem gest. Podpowiadamy, jak napisać kilka ważnych zdań bez presji.</p></article><article class="blog-card"><small>Pomysły · 5 min</small><h3>„Otwórz, gdy…” — jak stworzyć własny zestaw</h3><p>Dobierz koperty do codziennych sytuacji i wypełnij je słowami, które znasz tylko Ty.</p></article></div>
+    </section>
+
+    <section class="shop-wrap faq-section" id="faq">
+      <div class="section-head"><div><p class="section-kicker">Przed zamówieniem</p><h2>Kilka praktycznych odpowiedzi</h2></div></div>
+      <div class="faq-list">
+        <details><summary>Jak działa personalizacja?</summary><p>Wybierz produkt, wpisz imię, okazję i dedykację. Podgląd w formularzu pokazuje przykładowy układ treści.</p></details>
+        <details><summary>Ile trwa przygotowanie zamówienia?</summary><p>Czas realizacji należy uzupełnić po ustaleniu procesu produkcji. Ten projekt demonstracyjny nie przyjmuje prawdziwych zamówień.</p></details>
+        <details><summary>Jakie są dostępne sposoby dostawy?</summary><p>Metody i ceny dostawy wymagają skonfigurowania z wybranym przewoźnikiem przed uruchomieniem sklepu.</p></details>
+        <details><summary>Czy mogę zamówić własny tekst?</summary><p>Taką opcję można dodać do procesu sprzedaży. W makiecie pole dedykacji jest demonstracyjne i nie jest wysyłane do sprzedawcy.</p></details>
+      </div>
+    </section>
+
+    <section class="shop-wrap newsletter" id="newsletter">
+      <div class="newsletter-copy"><p class="section-kicker">Listy z dobrym rytmem</p><h2>Odrobina inspiracji na skrzynkę</h2><p>Nowe kolekcje, pomysły na prezenty i kilka zdań, które warto zachować.</p></div>
+      <form class="newsletter-form" id="newsletter-form"><label class="sr-only" for="newsletter-email">Adres e-mail</label><input id="newsletter-email" type="email" placeholder="Twój adres e-mail" required><button class="button-primary" type="submit">Dołącz do listy</button></form>
+    </section>
+  </main>
+
+  <footer class="shop-wrap shop-footer" id="kontakt">
+    <div class="footer-grid">
+      <div class="footer-brand"><a class="brand" href="#start">Uczucia <span>Czar</span></a><p>Papierowe gesty na dni, które mają znaczenie. Tworzone z czułością, personalizowane dla Ciebie.</p><p>Instagram · TikTok · Pinterest<br>Dodaj właściwe odnośniki przed publikacją.</p></div>
+      <div class="footer-column"><h3>Pomoc i kontakt</h3><a href="#faq">Najczęstsze pytania</a><a href="#kontakt">Dostawa i płatności</a><a href="#kontakt">Zwroty i reklamacje</a><p>E-mail: uzupełnij prawdziwy adres</p></div>
+      <div class="footer-column"><h3>Informacje</h3><a href="#regulamin">Regulamin sklepu</a><a href="#prywatnosc">Polityka prywatności</a><a href="#historia">O nas</a><a href="#inspiracje">Inspiracje</a></div>
+      <div class="footer-column"><h3>Znajdź nas</h3><p>Nazwa marki: Uczucia Czar</p><p>Adres i dane firmy: uzupełnij przed publikacją</p><p>Telefon: uzupełnij prawdziwy numer</p></div>
+    </div>
+    <div class="legal-list"><details id="regulamin"><summary>Regulamin sklepu — sekcja do uzupełnienia</summary><p>Dodaj zatwierdzony regulamin, dane sprzedawcy, zasady zawierania umów i informacje wymagane prawem przed uruchomieniem sprzedaży.</p></details><details id="prywatnosc"><summary>Polityka prywatności — sekcja do uzupełnienia</summary><p>Dodaj informacje o administratorze danych, celach przetwarzania, podstawach prawnych, odbiorcach, okresach przechowywania i prawach osób.</p></details></div>
+    <p class="backend-note">Płatność i zapis zamówienia są obsługiwane przez Cloudflare Pages Functions, Stripe i Supabase po skonfigurowaniu ich sekretów. Integracja dostawy wymaga skonfigurowania stawek w Stripe.</p>
+    <div class="footer-bottom"><span>© <span id="current-year"></span> Uczucia Czar</span><span>Stworzone z myślą o słowach, które zostają.</span></div>
+  </footer>
+
+  <dialog id="product-dialog" aria-labelledby="dialog-product-name">
+    <div class="product-dialog-layout">
+      <img class="dialog-image" id="dialog-image" alt="">
+      <div class="dialog-content">
+        <button class="dialog-close" type="button" data-close="product-dialog" aria-label="Zamknij">×</button>
+        <p class="section-kicker" id="dialog-category"></p>
+        <h2 id="dialog-product-name"></h2>
+        <p class="dialog-price" id="dialog-price"></p>
+        <p class="dialog-description" id="dialog-description"></p>
+        <form id="personalization-form" class="dialog-form">
+          <label class="dialog-field full" id="variant-field" hidden>Wybierz wariant<select id="variant-select" name="variant"></select></label>
+          <label class="dialog-field">Imię odbiorcy<input name="recipient" maxlength="50" placeholder="np. Ada"></label>
+          <label class="dialog-field">Okazja<select name="occasion"><option>Miłość</option><option>Przeprosiny</option><option>Rocznica</option><option>Urodziny</option><option>Motywacja</option><option>Pocieszenie</option><option>Inna okazja</option></select></label>
+          <label class="dialog-field">Styl tekstu<select name="style"><option>List osobisty</option><option>Krótki wiersz</option><option>Wiadomości w kopertach</option><option>Tekst indywidualny</option></select></label>
+          <label class="dialog-field">Kolor koperty<select name="envelope"><option>Bordowy</option><option>Kremowy</option><option>Ciemnozielony</option><option>Różowy</option></select></label>
+          <label class="dialog-field full">Dedykacja lub wskazówki<textarea name="dedication" maxlength="240" placeholder="Wpisz kilka własnych słów (do 240 znaków)"></textarea></label>
+          <div class="personal-preview" id="personal-preview" aria-live="polite">Tutaj pojawi się podgląd dedykacji.</div>
+          <button class="button-primary" type="submit">Dodaj do koszyka</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="cart-dialog" id="cart-dialog" aria-labelledby="cart-title"><div class="cart-heading"><h2 id="cart-title">Twój koszyk</h2><button class="dialog-close" type="button" data-close="cart-dialog" aria-label="Zamknij">×</button></div><div class="cart-list" id="cart-list"></div><p class="cart-notice" id="cart-notice" aria-live="polite"></p><div class="cart-summary"><p><span>Produkty</span><strong id="subtotal">0,00 zł</strong></p><p><span>Dostawa i płatność</span><strong>wybór w bezpiecznym checkout</strong></p><p><span>Razem przed dostawą</span><strong id="total">0,00 zł</strong></p></div><button class="button-primary cart-checkout" id="open-checkout" type="button">Dalej do płatności</button><p class="disclaimer">Koszyk zapisuje się w tej karcie. Adres i metodę dostawy wybierzesz w Stripe Checkout.</p></dialog>
+
+  <dialog class="checkout-dialog" id="checkout-dialog" aria-labelledby="checkout-title"><button class="dialog-close" type="button" data-close="checkout-dialog" aria-label="Zamknij">×</button><h2 id="checkout-title">Bezpieczna płatność</h2><p class="dialog-description">Podaj e-mail do potwierdzenia. Adres dostawy, dostępne metody wysyłki i płatność wybierzesz w formularzu Stripe.</p><form class="checkout-form" id="checkout-form"><label class="dialog-field full">Adres e-mail<input id="checkout-email" name="email" type="email" required autocomplete="email" maxlength="254" placeholder="adres@przyklad.pl"></label><button class="button-primary" type="submit">Przejdź do Stripe Checkout</button></form><p class="form-notice" id="checkout-notice" aria-live="polite"></p></dialog>
+  <div class="site-toast" id="site-toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const photo = (id, width = 800) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=82`;
+    const products = [
+      { id: 'custom-letter', name: 'List personalizowany', group: 'listy', groupName: 'Listy', occasions: ['miłość', 'przeprosiny', 'rocznica', 'urodziny'], badge: 'Personalizuj', image: 'photo-1455390582262-044cdead277a', description: 'Wybierz format listu i dodaj własną dedykację.', variants: [{ id: 'small', name: 'Mały list', price: 10, description: 'Mały list personalizowany z Twoją dedykacją.' }, { id: 'large', name: 'Duży list', price: 15, description: 'Duży list personalizowany z miejscem na dłuższą wiadomość.' }] },
+      { id: 'custom-poem', name: 'Wiersz personalizowany', group: 'wiersze', groupName: 'Wiersze', occasions: ['miłość', 'rocznica', 'urodziny', 'motywacja', 'pocieszenie'], badge: '', image: 'photo-1490750967868-88aa4486c946', description: 'Wybierz długość wiersza i okazję, a potem dodaj własną dedykację.', variants: [{ id: 'small', name: 'Mały wiersz', price: 8, description: 'Mały wiersz, idealny na krótką osobistą wiadomość.' }, { id: 'large', name: 'Duży wiersz', price: 12, description: 'Duży wiersz z dłuższą, bardziej rozbudowaną treścią.' }] },
+      { id: 'bottle-letters', name: 'Listy w butelce', group: 'butelki', groupName: 'Listy w butelce', occasions: ['miłość', 'rocznica', 'urodziny'], badge: '2 warianty', image: 'photo-1513201099705-a9746e1e201f', description: 'Wybierz zestaw trzech krótkich listów albo jeden dłuższy list w butelce.', variants: [{ id: 'three-small', name: 'Zestaw 3 małych listów', price: 15, description: 'Klient otrzymuje trzy mniejsze listy umieszczone w butelce.' }, { id: 'one-large', name: 'Jeden duży list', price: 18, description: 'Klient otrzymuje jeden dłuższy, bardziej rozbudowany list umieszczony w butelce.' }] },
+      { id: 'open-when', name: 'Otwórz, gdy…', group: 'zestawy', groupName: 'Zestawy prezentowe', occasions: ['pocieszenie', 'motywacja'], price: 129, oldPrice: 149, badge: 'Nowość', image: 'photo-1512389142860-9c449e58a543', description: 'Koperty na różne chwile: na gorszy dzień, tęsknotę i małe zwycięstwa.' },
+      { id: 'anniversary-set', name: 'Zestaw na rocznicę', group: 'zestawy', groupName: 'Zestawy prezentowe', occasions: ['rocznica', 'miłość'], price: 139, badge: 'Zestaw', image: 'photo-1512389142860-9c449e58a543', description: 'List, kartka i drobne dodatki zebrane w prezent gotowy do wręczenia.' },
+      { id: 'comfort-set', name: 'Zestaw na trudniejsze dni', group: 'zestawy', groupName: 'Zestawy prezentowe', occasions: ['pocieszenie'], price: 109, badge: '', image: 'photo-1490750967868-88aa4486c946', description: 'Mały zestaw przypominający, że nie trzeba przechodzić przez wszystko samemu.' }
+    ];
+
+    const money = value => `${value.toFixed(2).replace('.', ',')} zł`;
+    const cartStorageKey = 'uczucia-czar-cart';
+    const cartTextFields = { recipient: 80, occasion: 80, style: 80, envelope: 80, dedication: 1000 };
+
+    function restoreCart() {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(cartStorageKey) || '[]');
+        if (!Array.isArray(saved)) return [];
+        return saved.map(item => {
+          const product = products.find(entry => entry.id === item?.productId);
+          const quantity = Number(item?.quantity);
+          if (!product || !Number.isInteger(quantity) || quantity < 1 || quantity > 20) return null;
+          const variant = product.variants?.find(entry => entry.id === item?.variantId) || null;
+          if (product.variants && !variant) return null;
+          const personalization = Object.fromEntries(Object.entries(cartTextFields)
+            .map(([field, limit]) => [field, typeof item.personalization?.[field] === 'string' ? item.personalization[field].slice(0, limit) : ''])
+            .filter(([, value]) => value));
+          return { product, variant, price: variant?.price ?? product.price, personalization, quantity };
+        }).filter(Boolean);
+      } catch {
+        return [];
+      }
+    }
+
+    const cart = restoreCart();
+    let activeCategory = 'all';
+    let activeProduct = null;
+    let toastTimeout;
+    const grid = document.getElementById('product-grid');
+
+    function persistCart() {
+      try {
+        sessionStorage.setItem(cartStorageKey, JSON.stringify(cart.map(item => ({
+          productId: item.product.id,
+          variantId: item.variant?.id || null,
+          personalization: item.personalization,
+          quantity: item.quantity
+        }))));
+      } catch {
+        showToast('Nie udało się zachować koszyka po odświeżeniu strony.');
+      }
+    }
+
+    function lowestPrice(product) {
+      return product.variants ? Math.min(...product.variants.map(variant => variant.price)) : product.price;
+    }
+
+    function productCard(product) {
+      const priceLabel = product.variants ? `od ${money(lowestPrice(product))}` : money(product.price);
+      return `<article class="product-card">
+        <div class="product-photo-wrap"><img class="product-photo" src="${photo(product.image)}" alt="${product.name}" loading="lazy">${product.badge ? `<span class="product-badge">${product.badge}</span>` : ''}</div>
+        <div class="product-info"><div class="product-meta"><span>${product.groupName}</span><span>${product.variants ? `${product.variants.length} warianty` : product.occasions[0]}</span></div><h3>${product.name}</h3><p class="product-description">${product.description}</p><div class="product-buyline"><span class="product-price">${priceLabel}${product.oldPrice ? ` <del>${money(product.oldPrice)}</del>` : ''}</span><button class="text-link" type="button" data-product="${product.id}">Personalizuj</button></div></div>
+      </article>`;
+    }
+
+    function renderProducts() {
+      const query = document.getElementById('search-input').value.trim().toLocaleLowerCase('pl');
+      const occasion = document.getElementById('occasion-filter').value;
+      const maxPrice = document.getElementById('price-filter').value;
+      let visible = products.filter(item => {
+        const matchesCategory = activeCategory === 'all' || item.group === activeCategory;
+        const matchesOccasion = occasion === 'all' || item.occasions.includes(occasion);
+        const matchesPrice = maxPrice === 'all' || lowestPrice(item) <= Number(maxPrice);
+        const variantText = item.variants ? item.variants.map(variant => `${variant.name} ${variant.description}`).join(' ') : '';
+        const matchesQuery = !query || `${item.name} ${item.groupName} ${item.description} ${item.occasions.join(' ')} ${variantText}`.toLocaleLowerCase('pl').includes(query);
+        return matchesCategory && matchesOccasion && matchesPrice && matchesQuery;
+      });
+      if (activeCategory === 'all' && occasion === 'all' && maxPrice === 'all' && !query) visible = visible.slice(0, 8);
+      grid.innerHTML = visible.length ? visible.map(productCard).join('') : '<p class="empty-state">Nie znaleźliśmy produktów dla tych kryteriów. Zmień filtry i spróbuj ponownie.</p>';
+      document.getElementById('catalog-title').textContent = activeCategory === 'all' ? (query || occasion !== 'all' || maxPrice !== 'all' ? 'Wyniki wyszukiwania' : 'Najczęściej wybierane') : `Kolekcja: ${({ listy: 'Listy', butelki: 'Butelki z listami', zestawy: 'Zestawy prezentowe', wiersze: 'Wiersze' })[activeCategory]}`;
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('site-toast');
+      toast.textContent = message;
+      toast.classList.add('is-visible');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.remove('is-visible'), 2600);
+    }
+
+    function updatePreview() {
+      const form = document.getElementById('personalization-form');
+      const name = form.elements.recipient.value.trim();
+      const dedication = form.elements.dedication.value.trim();
+      document.getElementById('personal-preview').textContent = dedication || (name ? `Dla ${name} — kilka słów prosto z serca.` : 'Tutaj pojawi się podgląd dedykacji.');
+    }
+
+    function updateProductVariant() {
+      if (!activeProduct) return;
+      const variantId = document.getElementById('variant-select').value;
+      const variant = activeProduct.variants?.find(item => item.id === variantId);
+      document.getElementById('dialog-price').textContent = money(variant?.price ?? activeProduct.price);
+      document.getElementById('dialog-description').textContent = `${variant?.description || activeProduct.description} Czas realizacji oraz dostawa wymagają potwierdzenia przez sprzedawcę.`;
+    }
+
+    function openProduct(id) {
+      activeProduct = products.find(product => product.id === id);
+      if (!activeProduct) return;
+      const form = document.getElementById('personalization-form');
+      const variantField = document.getElementById('variant-field');
+      const variantSelect = document.getElementById('variant-select');
+      form.reset();
+      variantField.hidden = !activeProduct.variants;
+      variantSelect.innerHTML = activeProduct.variants ? activeProduct.variants.map(variant => `<option value="${variant.id}">${variant.name} — ${money(variant.price)}</option>`).join('') : '';
+      document.getElementById('dialog-image').src = photo(activeProduct.image, 1000);
+      document.getElementById('dialog-image').alt = activeProduct.name;
+      document.getElementById('dialog-category').textContent = activeProduct.groupName;
+      document.getElementById('dialog-product-name').textContent = activeProduct.name;
+      updateProductVariant();
+      updatePreview();
+      document.getElementById('product-dialog').showModal();
+    }
+
+    function updateCart() {
+      const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+      document.getElementById('cart-count').textContent = count;
+      const list = document.getElementById('cart-list');
+      list.replaceChildren();
+      if (!cart.length) {
+        const empty = document.createElement('p');
+        empty.className = 'empty-state';
+        empty.textContent = 'Koszyk jest pusty. Wybierz coś z kolekcji.';
+        list.append(empty);
+      }
+      cart.forEach((item, index) => {
+        const row = document.createElement('article');
+        row.className = 'cart-row';
+        const image = document.createElement('img');
+        image.src = photo(item.product.image, 180);
+        image.alt = '';
+        image.loading = 'lazy';
+        const content = document.createElement('div');
+        const title = document.createElement('h3');
+        title.textContent = `${item.product.name}${item.variant ? ` — ${item.variant.name}` : ''}`;
+        const options = document.createElement('p');
+        options.textContent = [
+          item.personalization.recipient && `Dla: ${item.personalization.recipient}`,
+          item.personalization.occasion,
+          item.personalization.style,
+          item.personalization.envelope && `Koperta: ${item.personalization.envelope}`
+        ].filter(Boolean).join(' · ');
+        const dedication = document.createElement('p');
+        dedication.textContent = item.personalization.dedication ? `Dedykacja: ${item.personalization.dedication}` : '';
+        const price = document.createElement('p');
+        price.textContent = money(item.price);
+        const quantity = document.createElement('div');
+        quantity.className = 'cart-qty';
+        const decrease = document.createElement('button');
+        decrease.type = 'button';
+        decrease.dataset.qty = '-1';
+        decrease.dataset.index = String(index);
+        decrease.setAttribute('aria-label', 'Zmniejsz ilość');
+        decrease.textContent = '−';
+        const quantityValue = document.createElement('span');
+        quantityValue.textContent = String(item.quantity);
+        const increase = document.createElement('button');
+        increase.type = 'button';
+        increase.dataset.qty = '1';
+        increase.dataset.index = String(index);
+        increase.setAttribute('aria-label', 'Zwiększ ilość');
+        increase.textContent = '+';
+        quantity.append(decrease, quantityValue, increase);
+        content.append(title, options, dedication, price, quantity);
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'remove-item';
+        remove.dataset.remove = String(index);
+        remove.textContent = 'Usuń';
+        row.append(image, content, remove);
+        list.append(row);
+      });
+      const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      document.getElementById('subtotal').textContent = money(subtotal);
+      document.getElementById('total').textContent = money(subtotal);
+      document.getElementById('open-checkout').disabled = !cart.length;
+      persistCart();
+    }
+
+    document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
+      activeCategory = button.dataset.filter;
+      document.querySelectorAll('[data-filter]').forEach(chip => chip.setAttribute('aria-pressed', String(chip === button)));
+      renderProducts();
+      document.getElementById('sklep').scrollIntoView({ behavior: 'smooth' });
+    }));
+    document.querySelectorAll('.category-tile').forEach(button => button.addEventListener('click', () => {
+      activeCategory = button.dataset.category;
+      document.querySelectorAll('[data-filter]').forEach(chip => chip.setAttribute('aria-pressed', String(chip.dataset.filter === activeCategory)));
+      renderProducts();
+      document.getElementById('sklep').scrollIntoView({ behavior: 'smooth' });
+    }));
+    document.getElementById('search-input').addEventListener('input', renderProducts);
+    document.getElementById('occasion-filter').addEventListener('change', renderProducts);
+    document.getElementById('price-filter').addEventListener('change', renderProducts);
+
+    grid.addEventListener('click', event => {
+      const button = event.target.closest('[data-product]');
+      if (button) openProduct(button.dataset.product);
+    });
+    document.getElementById('variant-select').addEventListener('change', updateProductVariant);
+    document.getElementById('personalization-form').addEventListener('input', updatePreview);
+    document.getElementById('personalization-form').addEventListener('change', updatePreview);
+    document.getElementById('personalization-form').addEventListener('submit', event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const personalization = Object.fromEntries(new FormData(form).entries());
+      const variant = activeProduct.variants?.find(item => item.id === personalization.variant) || null;
+      const price = variant?.price ?? activeProduct.price;
+      const match = cart.find(item => item.product.id === activeProduct.id && JSON.stringify(item.personalization) === JSON.stringify(personalization));
+      if (match) match.quantity += 1;
+      else cart.push({ product: activeProduct, variant, price, personalization, quantity: 1 });
+      updateCart();
+      document.getElementById('product-dialog').close();
+      showToast('Dodano produkt do koszyka.');
+    });
+
+    document.getElementById('open-cart').addEventListener('click', () => { updateCart(); document.getElementById('cart-dialog').showModal(); });
+    document.getElementById('cart-list').addEventListener('click', event => {
+      const quantityButton = event.target.closest('[data-qty]');
+      const removeButton = event.target.closest('[data-remove]');
+      if (quantityButton) {
+        const item = cart[Number(quantityButton.dataset.index)];
+        item.quantity += Number(quantityButton.dataset.qty);
+        if (!item.quantity) cart.splice(Number(quantityButton.dataset.index), 1);
+        updateCart();
+      }
+      if (removeButton) { cart.splice(Number(removeButton.dataset.remove), 1); updateCart(); }
+    });
+    document.getElementById('open-checkout').addEventListener('click', () => { if (cart.length) document.getElementById('checkout-dialog').showModal(); });
+    document.getElementById('checkout-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector('button[type="submit"]');
+      const notice = document.getElementById('checkout-notice');
+      button.disabled = true;
+      button.textContent = 'Łączenie z płatnością…';
+      notice.textContent = '';
+      try {
+        const response = await fetch('/api/create-checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: form.elements.email.value.trim(),
+            items: cart.map(item => ({
+              productId: item.product.id,
+              variantId: item.variant?.id || null,
+              quantity: item.quantity,
+              personalization: item.personalization
+            }))
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Nie udało się rozpocząć płatności.');
+        const checkoutUrl = new URL(result.url);
+        if (checkoutUrl.protocol !== 'https:' || checkoutUrl.hostname !== 'checkout.stripe.com') {
+          throw new Error('Otrzymano nieprawidłowy adres płatności.');
+        }
+        window.location.assign(checkoutUrl.href);
+      } catch (error) {
+        notice.textContent = error.message || 'Usługa płatności jest niedostępna. Spróbuj ponownie później.';
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Przejdź do Stripe Checkout';
+      }
+    });
+    async function handleCheckoutReturn() {
+      const returnUrl = new URL(window.location.href);
+      const status = returnUrl.searchParams.get('checkout');
+      if (status === 'cancelled') {
+        showToast('Płatność została anulowana. Koszyk pozostał zapisany.');
+        history.replaceState({}, '', `${returnUrl.pathname}${returnUrl.hash}`);
+        return;
+      }
+      if (status !== 'success') return;
+
+      const sessionId = returnUrl.searchParams.get('session_id');
+      if (!sessionId) {
+        showToast('Brak identyfikatora sesji płatności.');
+        return;
+      }
+
+      try {
+        let paymentStatus = 'pending';
+        for (let attempt = 0; attempt < 5; attempt += 1) {
+          const response = await fetch('/api/verify-payment', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sessionId })
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || 'Nie udało się potwierdzić płatności.');
+          paymentStatus = result.status;
+          if (paymentStatus === 'paid') break;
+          if (paymentStatus !== 'pending') {
+            history.replaceState({}, '', `${returnUrl.pathname}${returnUrl.hash}`);
+            showToast('Płatność nie została zakończona. Koszyk pozostaje zapisany.');
+            return;
+          }
+          await new Promise(resolve => setTimeout(resolve, 1200));
+        }
+
+        if (paymentStatus === 'paid') {
+          cart.splice(0, cart.length);
+          updateCart();
+          history.replaceState({}, '', `${returnUrl.pathname}${returnUrl.hash}`);
+          showToast('Płatność potwierdzona. Zamówienie zostało zapisane.');
+        } else {
+          showToast('Płatność oczekuje na potwierdzenie. Odśwież stronę za chwilę; koszyk pozostaje zapisany.');
+        }
+      } catch (error) {
+        showToast(error.message || 'Nie udało się sprawdzić statusu płatności. Koszyk pozostaje zapisany.');
+      }
+    }
+    document.getElementById('newsletter-form').addEventListener('submit', event => {
+      event.preventDefault();
+      showToast('Formularz jest demonstracyjny. Zapis wymaga podłączenia usługi newsletterowej.');
+      event.currentTarget.reset();
+    });
+    document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => document.getElementById(button.dataset.close).close()));
+    document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); }));
+    document.getElementById('current-year').textContent = new Date().getFullYear();
+    renderProducts();
+    updateCart();
+    handleCheckoutReturn();
+  </script>
+</body>
+</html>
