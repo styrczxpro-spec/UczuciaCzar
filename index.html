@@ -6,7 +6,6 @@
   <meta name="theme-color" content="#080a16">
   <meta name="description" content="Krótkie wiadomości i wierszyki zapisane wśród gwiazd.">
   <title>Uczucia Czar</title>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&amp;display=swap">
   <style>
     :root {
       color-scheme: dark;
@@ -211,11 +210,9 @@
     .shop-nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
     .brand { color: var(--cream); font: 23px/1 var(--display); text-decoration: none; white-space: nowrap; }
     .brand span { color: #ff8898; }
-    .shop-header .brand { font-family: 'Cinzel Decorative', Georgia, serif; font-weight: 700; font-size: clamp(17px, 2vw, 23px); line-height: 1.15; color: #ffd59b; letter-spacing: -.025em; filter: drop-shadow(0 1px 3px rgba(255, 139, 53, .28)); }
-    @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-      .shop-header .brand { background: linear-gradient(180deg, #fff4d6 5%, #ffdc9b 34%, #c77b32 62%, #ffe1a3 90%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-    }
-    @media (max-width: 640px) { .shop-header .brand { font-size: clamp(13px, 3.9vw, 19px); } }
+    .shop-header .brand { display: inline-flex; align-items: center; flex: 0 0 auto; }
+    .header-wordmark { display: block; width: clamp(150px, 16vw, 200px); height: auto; filter: drop-shadow(0 1px 3px rgba(255, 139, 53, .28)); }
+    @media (max-width: 640px) { .header-wordmark { width: clamp(110px, 34vw, 155px); } }
     .nav-menu { display: flex; align-items: center; gap: 23px; }
     .nav-menu a { color: #d2cbd0; font-size: 12px; text-decoration: none; transition: color .2s; }
     .nav-menu a:hover { color: white; }
@@ -501,7 +498,7 @@
   <div class="announcement">Listy, które mówią więcej. Stworzone z myślą o ważnych chwilach.</div>
   <header class="shop-header">
     <div class="shop-wrap shop-nav">
-      <a class="brand" href="#start">Uczucia Czar</a>
+      <a class="brand" href="#start" aria-label="Uczucia Czar — strona główna"><svg class="header-wordmark" viewBox="0 0 1980 320" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="header-brand-u"><polygon points="0,190 230,190 250,239 270,238 380,213 386,270 578,270 590,279 611,279 625,269 927,269 941,262 979,242 1200,242 1200,504 1050,504 1019,467 1000,451 965,448 920,452 870,452 810,450 720,451 650,450 615,448 590,445 477,444 455,447 414,448 384,450 345,454 312,478 0,490"/></clipPath><clipPath id="header-brand-c"><polygon points="210,748 210,480 338,446 410,447 445,452 480,464 505,488 516,520 639,520 653,541 685,526 780,522 802,535 842,525 935,519 946,610 900,735 630,718 611,705 580,705 545,717 485,716 467,722 425,739 393,747 338,750 292,744 252,747"/></clipPath></defs><g transform="translate(0 -190)"><g clip-path="url(#header-brand-u)"><image href="/assets/hero-wordmark.png" width="1200" height="905" /></g></g><g transform="translate(1020 -445)"><g clip-path="url(#header-brand-c)"><image href="/assets/hero-wordmark.png" width="1200" height="905" /></g></g></svg></a>
       <nav class="nav-menu" aria-label="Nawigacja główna">
         <a href="#kolekcje">Kolekcje</a><a href="#sklep">Sklep</a><a href="#historia">Nasza historia</a><a href="#faq">Pomoc</a>
       </nav>
@@ -518,7 +515,7 @@
       <div class="hero-shade"></div>
       <div class="hero-content">
         <p class="hero-kicker">Papierowe gesty, prawdziwe emocje</p>
-        <h1 id="hero-title"><img class="hero-wordmark" src="assets/hero-wordmark.png" alt="Uczucia Czar" width="1200" height="905"></h1>
+        <h1 id="hero-title" aria-label="Uczucia Czar"><svg class="hero-wordmark" viewBox="0 190 1200 570" role="img" aria-label="Uczucia Czar" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="hero-brand-u"><polygon points="0,190 230,190 250,239 270,238 380,213 386,270 578,270 590,279 611,279 625,269 927,269 941,262 979,242 1200,242 1200,504 1050,504 1019,467 1000,451 965,448 920,452 870,452 810,450 720,451 650,450 615,448 590,445 477,444 455,447 414,448 384,450 345,454 312,478 0,490"/></clipPath><clipPath id="hero-brand-c"><polygon points="210,748 210,480 338,446 410,447 445,452 480,464 505,488 516,520 639,520 653,541 685,526 780,522 802,535 842,525 935,519 946,610 900,735 630,718 611,705 580,705 545,717 485,716 467,722 425,739 393,747 338,750 292,744 252,747"/></clipPath></defs><g><g clip-path="url(#hero-brand-u)"><image href="/assets/hero-wordmark.png" width="1200" height="905" /></g></g><g><g clip-path="url(#hero-brand-c)"><image href="/assets/hero-wordmark.png" width="1200" height="905" /></g></g></svg></h1>
         <p>Listy, wiersze i drobne podarunki na chwile, które chcesz zatrzymać na dłużej. Personalizowane z troską, pakowane jak małe wspomnienie.</p>
         <a class="button-primary" href="#sklep">Odkryj kolekcję</a>
         <span class="hero-footnote">Krótkie serie. Ręczne wykończenie. Twoje słowa.</span>
