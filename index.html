@@ -205,7 +205,7 @@
     button { color: inherit; }
     a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid #ff9ba8; outline-offset: 3px; }
     .shop-wrap { width: min(1240px, calc(100% - 56px)); margin-inline: auto; }
-    .announcement { padding: 8px 16px; background: #b72a40; color: white; text-align: center; font-size: 11px; letter-spacing: .04em; }
+    .announcement { padding: 8px 16px; background: #483d8b; color: white; text-align: center; font-size: 11px; letter-spacing: .04em; }
     .shop-header { position: sticky; z-index: 8; top: 0; background: rgba(8, 10, 22, .93); border-bottom: 1px solid var(--line); backdrop-filter: blur(16px); }
     .shop-nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
     .brand { color: var(--cream); font: 23px/1 var(--display); text-decoration: none; white-space: nowrap; }
@@ -236,6 +236,8 @@
     .hero-content p:not(.hero-kicker) { max-width: 430px; margin-bottom: 28px; color: #e4dce0; font-size: 14px; line-height: 1.8; }
     .button-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border: 1px solid var(--red); background: var(--red); color: white; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-decoration: none; text-transform: uppercase; transition: background .2s, border-color .2s, transform .2s; }
     .button-primary:hover { transform: translateY(-2px); border-color: #ff7184; background: #d93651; }
+    .shop-hero .hero-cta { background: #483d8b; border-color: #483d8b; }
+    .shop-hero .hero-cta:hover { background: #5a4aa8; border-color: #5a4aa8; }
     .hero-footnote { display: block; margin-top: 25px; color: #e2d3d7; font-size: 10px; letter-spacing: .05em; }
     .trust-line { display: flex; justify-content: center; gap: clamp(18px, 5vw, 70px); padding: 20px 24px; border-bottom: 1px solid var(--line); color: #d4cbd0; font-size: 10px; letter-spacing: .08em; text-align: center; text-transform: uppercase; }
 
@@ -517,7 +519,7 @@
         <p class="hero-kicker">Papierowe gesty, prawdziwe emocje</p>
         <h1 id="hero-title" aria-label="Uczucia Czar"><svg class="hero-wordmark" viewBox="0 190 1200 570" role="img" aria-label="Uczucia Czar" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="hero-brand-u"><polygon points="0,190 230,190 250,239 270,238 380,213 386,270 578,270 590,279 611,279 625,269 927,269 941,262 979,242 1200,242 1200,504 1050,504 1019,467 1000,451 965,448 920,452 870,452 810,450 720,451 650,450 615,448 590,445 477,444 455,447 414,448 384,450 345,454 312,478 0,490"/></clipPath><clipPath id="hero-brand-c"><polygon points="210,748 210,480 338,446 410,447 445,452 480,464 505,488 516,520 639,520 653,541 685,526 780,522 802,535 842,525 935,519 946,610 900,735 630,718 611,705 580,705 545,717 485,716 467,722 425,739 393,747 338,750 292,744 252,747"/></clipPath></defs><g><g clip-path="url(#hero-brand-u)"><image href="/assets/hero-wordmark.png" width="1200" height="905" /></g></g><g><g clip-path="url(#hero-brand-c)"><image href="/assets/hero-wordmark.png" width="1200" height="905" /></g></g></svg></h1>
         <p>Listy, wiersze i drobne podarunki na chwile, które chcesz zatrzymać na dłużej. Personalizowane z troską, pakowane jak małe wspomnienie.</p>
-        <a class="button-primary" href="#sklep">Odkryj kolekcję</a>
+        <a class="button-primary hero-cta" href="#sklep">Odkryj kolekcję</a>
         <span class="hero-footnote">Krótkie serie. Ręczne wykończenie. Twoje słowa.</span>
       </div>
     </section>
