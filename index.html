@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#080a16">
   <meta name="description" content="Krótkie wiadomości i wierszyki zapisane wśród gwiazd.">
   <title>Uczucia Czar</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&amp;display=swap">
   <style>
     :root {
       color-scheme: dark;
@@ -210,6 +211,11 @@
     .shop-nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
     .brand { color: var(--cream); font: 23px/1 var(--display); text-decoration: none; white-space: nowrap; }
     .brand span { color: #ff8898; }
+    .shop-header .brand { font-family: 'Cinzel Decorative', Georgia, serif; font-weight: 700; font-size: clamp(17px, 2vw, 23px); line-height: 1.15; color: #ffd59b; letter-spacing: -.025em; filter: drop-shadow(0 1px 3px rgba(255, 139, 53, .28)); }
+    @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+      .shop-header .brand { background: linear-gradient(180deg, #fff4d6 5%, #ffdc9b 34%, #c77b32 62%, #ffe1a3 90%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    }
+    @media (max-width: 640px) { .shop-header .brand { font-size: clamp(13px, 3.9vw, 19px); } }
     .nav-menu { display: flex; align-items: center; gap: 23px; }
     .nav-menu a { color: #d2cbd0; font-size: 12px; text-decoration: none; transition: color .2s; }
     .nav-menu a:hover { color: white; }
@@ -495,7 +501,7 @@
   <div class="announcement">Listy, które mówią więcej. Stworzone z myślą o ważnych chwilach.</div>
   <header class="shop-header">
     <div class="shop-wrap shop-nav">
-      <a class="brand" href="#start">Uczucia <span>Czar</span></a>
+      <a class="brand" href="#start">Uczucia Czar</a>
       <nav class="nav-menu" aria-label="Nawigacja główna">
         <a href="#kolekcje">Kolekcje</a><a href="#sklep">Sklep</a><a href="#historia">Nasza historia</a><a href="#faq">Pomoc</a>
       </nav>
