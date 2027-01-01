@@ -222,11 +222,14 @@
     .cart-count { display: inline-grid; min-width: 20px; height: 20px; margin-left: 4px; place-items: center; border-radius: 50%; background: var(--red); font-size: 10px; }
 
     .shop-hero { position: relative; display: flex; min-height: 610px; align-items: center; overflow: hidden; background: #17101a; }
-    .hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 48%; }
-    .hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(9, 8, 17, .88), rgba(13, 8, 18, .58) 48%, rgba(12, 9, 17, .06)), linear-gradient(0deg, rgba(8, 10, 22, .42), transparent 55%); }
+    .hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 12%; }
+    .hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(9, 8, 17, .78), rgba(13, 8, 18, .45) 48%, rgba(12, 9, 17, .04)), linear-gradient(0deg, rgba(8, 10, 22, .46), transparent 55%); }
     .hero-content { position: relative; z-index: 1; width: min(1240px, calc(100% - 56px)); margin: 0 auto; padding: 70px 0 90px; }
     .hero-kicker, .section-kicker { color: #ff9cab; font-size: 10px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
     .hero-content h1 { max-width: 700px; margin: 18px 0 16px; color: white; font: 400 clamp(54px, 8vw, 98px)/.91 var(--display); }
+    .hero-wordmark { display: block; width: min(100%, 380px); height: auto; filter: drop-shadow(0 0 12px rgba(255, 164, 109, .24)); animation: wordmark-glow 5s ease-in-out infinite alternate; }
+    @keyframes wordmark-glow { from { filter: drop-shadow(0 0 8px rgba(255, 164, 109, .18)); } to { filter: drop-shadow(0 0 16px rgba(255, 164, 109, .36)); } }
+    @media (prefers-reduced-motion: reduce) { .hero-wordmark { animation: none; } }
     .hero-content p:not(.hero-kicker) { max-width: 430px; margin-bottom: 28px; color: #e4dce0; font-size: 14px; line-height: 1.8; }
     .button-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border: 1px solid var(--red); background: var(--red); color: white; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-decoration: none; text-transform: uppercase; transition: background .2s, border-color .2s, transform .2s; }
     .button-primary:hover { transform: translateY(-2px); border-color: #ff7184; background: #d93651; }
@@ -446,6 +449,8 @@
       .shop-hero { min-height: 560px; }
       .hero-content { width: min(100% - 36px, 1240px); padding: 70px 0 86px; }
       .hero-content h1 { font-size: clamp(54px, 15vw, 76px); }
+      .hero-photo { object-position: 64% center; }
+      .hero-wordmark { width: min(100%, 300px); }
       .trust-line { flex-wrap: wrap; gap: 8px 18px; font-size: 8px; }
       .shop-section { padding: 54px 0; }
       .section-head { display: block; }
@@ -503,11 +508,11 @@
 
   <main>
     <section class="shop-hero" id="start" aria-labelledby="hero-title">
-      <img class="hero-photo" src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=2200&q=90" alt="Kwiaty w miękkim, wieczornym świetle" fetchpriority="high">
+      <img class="hero-photo" src="assets/hero-cosmos.webp" alt="" fetchpriority="high">
       <div class="hero-shade"></div>
       <div class="hero-content">
         <p class="hero-kicker">Papierowe gesty, prawdziwe emocje</p>
-        <h1 id="hero-title">Uczucia<br>Czar</h1>
+        <h1 id="hero-title"><img class="hero-wordmark" src="assets/hero-wordmark.png" alt="Uczucia Czar" width="1200" height="905"></h1>
         <p>Listy, wiersze i drobne podarunki na chwile, które chcesz zatrzymać na dłużej. Personalizowane z troską, pakowane jak małe wspomnienie.</p>
         <a class="button-primary" href="#sklep">Odkryj kolekcję</a>
         <span class="hero-footnote">Krótkie serie. Ręczne wykończenie. Twoje słowa.</span>

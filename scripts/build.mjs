@@ -7,3 +7,8 @@ const publishDirectory = resolve(projectRoot, 'public');
 
 await mkdir(publishDirectory, { recursive: true });
 await copyFile(resolve(projectRoot, 'index.html'), resolve(publishDirectory, 'index.html'));
+const assetDirectory = resolve(publishDirectory, 'assets');
+await mkdir(assetDirectory, { recursive: true });
+for (const filename of ['hero-cosmos.webp', 'hero-wordmark.png']) {
+  await copyFile(resolve(projectRoot, filename), resolve(assetDirectory, filename));
+}
