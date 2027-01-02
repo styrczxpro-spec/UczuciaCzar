@@ -34,3 +34,13 @@ Klucze Stripe i Supabase są potrzebne przed pierwszą transakcją testową. Nie
 ## Nadal do skonfigurowania lub wdrożenia
 
 Nie dodano danych sprzedawcy, zatwierdzonych dokumentów prawnych ani prawdziwych opinii. Wysyłka e-maili z potwierdzeniem, panel administracyjny, status realizacji, stany magazynowe, ulubione między urządzeniami i newsletter wymagają osobnych integracji. Przed sprzedażą należy uzupełnić prawdziwe dane, sprawdzić podatki i dostawę, przetestować webhook w środowisku testowym oraz zweryfikować obowiązki prawne. Nie przechowuj danych kart płatniczych w aplikacji.
+
+
+## Konto klienta i panel administratora (Cloudflare Pages)
+
+- /konto.html to konto klienta, a po autoryzacji administratora pojawia się przycisk panelu. Nie ma hasła zaszytego w HTML ani klucza service role w przeglądarce.
+- Dodaj SUPABASE_ANON_KEY (wyłącznie publiczny klucz anon/publishable) i ADMIN_USER_IDS (identyfikatory UUID uprawnionych użytkowników Supabase Auth, rozdzielone przecinkami). SUPABASE_URL i SUPABASE_SERVICE_ROLE_KEY pozostają konfiguracją serwera. Włącz potwierdzanie e-mail w Supabase Auth, ustaw Site URL na domenę sklepu i skonfiguruj wysyłkę wiadomości potwierdzających. Nie udostępniaj sekretów, stosuj silne unikalne hasła; nie włączaj produkcyjnych sekretów w podglądach PR.
+- Konto pokazuje zamówienia po dokładnym dopasowaniu potwierdzonego e-maila. Panel administratora pokazuje maksymalnie 50 zamówień na stronę, podstawowe statystyki tej strony, dane realizacji i pozwala przesunąć opłacone zamówienie z oczekującego do przygotowania, a następnie do wysłanego. Nie zmienia statusu płatności, nie dokonuje zwrotów i nie wysyła automatycznie powiadomień. Katalog cen jest tylko do odczytu. Przed produkcyjnym wykorzystaniem przetestuj role na dwóch osobnych kontach i bazie testowej.
+- Kody promocji: opcjonalnie ustaw ENABLE_STRIPE_PROMO_CODES=true dopiero po utworzeniu odpowiednich kodów w Stripe i testach płatności. Stripe nalicza rabat; nie ma fikcyjnych kodów po stronie klienta.
+- Ulubione, kalendarz i opcjonalny koszyk działają lokalnie; nie synchronizują się z kontem. Trwały koszyk zapisuje również dedykacje po wyraźnym zaznaczeniu opcji. Data ważnej okazji jest jednorazowa, przypomnienie tylko w otwartej stronie. Kreator zestawu łączy istniejące pozycje w koszyku bez automatycznych rabatów.
+- Brak jeszcze pełnej edycji produktów i cen, CMS, zarządzania klientami, dziennika audytu, odzyskiwania hasła, śledzenia przesyłki kurierskiej oraz e-maili/push. Panel działa z Cloudflare Pages Functions; nowe endpointy nie mają adapterów Netlify.

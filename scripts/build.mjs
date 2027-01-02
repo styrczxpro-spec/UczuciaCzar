@@ -17,3 +17,6 @@ await mkdir(assetDirectory, { recursive: true });
 for (const filename of ['hero-cosmos.webp', 'hero-wordmark.png']) {
   await copyFile(resolve(projectRoot, filename), resolve(assetDirectory, filename));
 }
+
+await copyFile(resolve(projectRoot, 'konto.html'), resolve(publishDirectory, 'konto.html'));
+for (const filename of ['account.css', 'account.js']) await copyFile(resolve(projectRoot, 'shop-assets', filename), resolve(assetDirectory, filename));

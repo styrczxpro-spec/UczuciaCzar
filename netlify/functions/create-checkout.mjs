@@ -65,6 +65,7 @@ export default async (request, env = process.env) => {
     cancel_url: `${siteOrigin}/?checkout=cancelled`
   });
 
+  if (env.ENABLE_STRIPE_PROMO_CODES === 'true') parameters.set('allow_promotion_codes', 'true');
   allowedCountries.slice(1).forEach((country, index) => parameters.set(`shipping_address_collection[allowed_countries][${index + 1}]`, country));
   shippingRateIds.forEach((rateId, index) => parameters.set(`shipping_options[${index}][shipping_rate]`, rateId));
   items.forEach((item, index) => {

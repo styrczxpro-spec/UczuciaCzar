@@ -73,3 +73,6 @@ export function resolveCartItems(items) {
     };
   });
 }
+export function listCatalog() {
+  return Object.entries(catalog).map(([id, item]) => ({ id, name:item.name, prices:item.variants ? Object.values(item.variants).map(v=>({name:v.name,amount:v.amount})) : [{name:item.name,amount:item.amount}] }));
+}

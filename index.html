@@ -496,6 +496,22 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
+    .shop-account-link { color: #FFD59B; font-size: 12px; text-decoration: none; white-space: nowrap; }
+    .shop-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+    .shop-tools button, .shop-tools a, .local-date-form button { padding: 9px 13px; border: 1px solid #6d579f; border-radius: 6px; background: #39266C; color: #fff; font: inherit; font-size: 12px; text-decoration: none; cursor: pointer; }
+    .shop-tools button[aria-pressed="true"], .favorite-toggle[aria-pressed="true"] { border-color: #FFD59B; color: #FFD59B; }
+    .favorite-toggle { position: absolute; top: 8px; right: 8px; z-index: 2; border: 1px solid #6d579f; border-radius: 50%; width: 40px; height: 40px; background: #10101e; color: #fff; font-size: 22px; cursor: pointer; }
+    .local-tools-panel { border: 1px solid #6d579f; border-radius: 10px; padding: 18px; margin: 16px 0 24px; background: #121122; }
+    .local-tools-panel h3 { margin: 0 0 10px; color: #FFD59B; font-size: 18px; }
+    .local-tools-panel p, .local-tools-panel li { font-size: 13px; line-height: 1.65; }
+    .local-date-form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 12px 0; }
+    .local-date-form label { display: grid; gap: 5px; font-size: 12px; }
+    .local-date-form input { max-width: 100%; padding: 9px; background: #080A16; color: #fff; border: 1px solid #6d579f; border-radius: 5px; }
+    .local-date-list { padding: 0; list-style: none; }
+    .local-date-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between; padding: 8px 0; border-top: 1px solid #ffffff20; }
+    .local-date-list button { background: transparent; color: #FFD59B; border: 1px solid #6d579f; border-radius: 4px; padding: 6px; cursor: pointer; }
+    .remember-cart { display: flex; align-items: start; gap: 7px; color: #e4dce0; font-size: 12px; margin: 10px 0; }
+    @media (max-width:640px) { .shop-account-link { font-size: 10px; } .nav-actions { flex-wrap: wrap; justify-content: end; } }
   </style>
 </head>
 <body>
@@ -507,6 +523,7 @@
         <a href="#kolekcje">Kolekcje</a><a href="#sklep">Sklep</a><a href="#historia">Nasza historia</a><a href="#faq">Pomoc</a>
       </nav>
       <div class="nav-actions">
+        <a class="shop-account-link" href="/konto.html">Konto</a>
         <label class="search-box"><input id="search-input" type="search" aria-label="Szukaj produktów" placeholder="Szukaj listów..."></label>
         <button class="cart-trigger" id="open-cart" type="button" aria-label="Otwórz koszyk">Koszyk <span class="cart-count" id="cart-count">0</span></button>
       </div>
@@ -554,6 +571,14 @@
             <select id="price-filter" aria-label="Filtruj według ceny"><option value="all">Każda cena</option><option value="50">Do 50 zł</option><option value="100">Do 100 zł</option><option value="150">Do 150 zł</option></select>
           </div>
         </div>
+        <div class="shop-tools" aria-label="Dodatkowe funkcje sklepu">
+          <button type="button" id="favorites-filter" aria-pressed="false">♡ Ulubione (<span id="favorites-count">0</span>)</button>
+          <button type="button" id="gift-toggle" aria-expanded="false" aria-controls="gift-panel">Stwórz zestaw</button>
+          <button type="button" id="dates-toggle" aria-expanded="false" aria-controls="dates-panel">Ważne daty</button>
+          <a href="/konto.html">Moje zamówienia</a>
+        </div>
+        <section class="local-tools-panel" id="gift-panel" hidden><h3>Twój własny zestaw</h3><p>Wybierz kolejno list, wiersz, butelkę lub inny produkt, spersonalizuj i dodaj do koszyka. Łączna cena jest obliczana z wybranych produktów, bez dodatkowego rabatu.</p><div class="shop-tools" id="gift-choices"></div><button class="text-link" type="button" id="gift-cart">Zobacz swój zestaw w koszyku</button></section>
+        <section class="local-tools-panel" id="dates-panel" hidden><h3>Kalendarz ważnych dat</h3><p>Daty i etykiety są zapisane wyłącznie w tej przeglądarce. Przypomnienia pojawiają się przy otwarciu sklepu; nie wysyłamy e-maili ani powiadomień w tle.</p><form class="local-date-form" id="dates-form"><label>Okazja<input name="label" required maxlength="60" placeholder="np. Rocznica"></label><label>Data<input name="date" type="date" required></label><button type="submit">Dodaj datę</button></form><p id="dates-notice" role="status"></p><ul class="local-date-list" id="dates-list"></ul><button class="text-link" id="dates-clear" type="button">Usuń wszystkie daty</button></section>
         <div class="product-grid" id="product-grid" aria-live="polite"></div>
       </div>
     </section>
@@ -634,7 +659,7 @@
     </div>
   </dialog>
 
-  <dialog class="cart-dialog" id="cart-dialog" aria-labelledby="cart-title"><div class="cart-heading"><h2 id="cart-title">Twój koszyk</h2><button class="dialog-close" type="button" data-close="cart-dialog" aria-label="Zamknij">×</button></div><div class="cart-list" id="cart-list"></div><p class="cart-notice" id="cart-notice" aria-live="polite"></p><div class="cart-summary"><p><span>Produkty</span><strong id="subtotal">0,00 zł</strong></p><p><span>Dostawa i płatność</span><strong>wybór w bezpiecznym checkout</strong></p><p><span>Razem przed dostawą</span><strong id="total">0,00 zł</strong></p></div><button class="button-primary cart-checkout" id="open-checkout" type="button">Dalej do płatności</button><p class="disclaimer">Koszyk zapisuje się w tej karcie. Adres i metodę dostawy wybierzesz w Stripe Checkout.</p></dialog>
+  <dialog class="cart-dialog" id="cart-dialog" aria-labelledby="cart-title"><div class="cart-heading"><h2 id="cart-title">Twój koszyk</h2><button class="dialog-close" type="button" data-close="cart-dialog" aria-label="Zamknij">×</button></div><div class="cart-list" id="cart-list"></div><p class="cart-notice" id="cart-notice" aria-live="polite"></p><div class="cart-summary"><p><span>Produkty</span><strong id="subtotal">0,00 zł</strong></p><p><span>Dostawa i płatność</span><strong>wybór w bezpiecznym checkout</strong></p><p><span>Razem przed dostawą</span><strong id="total">0,00 zł</strong></p></div><button class="button-primary cart-checkout" id="open-checkout" type="button">Dalej do płatności</button><label class="remember-cart"><input id="remember-cart" type="checkbox"> <span>Zapamiętaj koszyk na tym urządzeniu przez 30 dni, również dedykacje. Nie zaznaczaj na współdzielonym urządzeniu.</span></label><p class="disclaimer">Domyślnie koszyk zapisuje się w tej karcie. Adres i metodę dostawy wybierzesz w Stripe Checkout.</p></dialog>
 
   <dialog class="checkout-dialog" id="checkout-dialog" aria-labelledby="checkout-title"><button class="dialog-close" type="button" data-close="checkout-dialog" aria-label="Zamknij">×</button><h2 id="checkout-title">Bezpieczna płatność</h2><p class="dialog-description">Podaj e-mail do potwierdzenia. Adres dostawy, dostępne metody wysyłki i płatność wybierzesz w formularzu Stripe.</p><form class="checkout-form" id="checkout-form"><label class="dialog-field full">Adres e-mail<input id="checkout-email" name="email" type="email" required autocomplete="email" maxlength="254" placeholder="adres@przyklad.pl"></label><button class="button-primary" type="submit">Przejdź do Stripe Checkout</button></form><p class="form-notice" id="checkout-notice" aria-live="polite"></p></dialog>
   <div class="site-toast" id="site-toast" role="status" aria-live="polite"></div>
@@ -654,9 +679,22 @@
     const cartStorageKey = 'uczucia-czar-cart';
     const cartTextFields = { recipient: 80, occasion: 80, style: 80, envelope: 80, dedication: 1000 };
 
+    const rememberKey = 'uczucia-czar-remember-cart-v1';
+    const favoritesKey = 'uczucia-czar-favorites-v1';
+    const datesKey = 'uczucia-czar-dates-v1';
+    function localRead(key, fallback) { try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch { return fallback; } }
+    function localWrite(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } }
+    function localRemove(key) { try { localStorage.removeItem(key); } catch {} }
+    const remembered = localRead(rememberKey, null);
+    let rememberCart = Boolean(remembered && Number.isFinite(remembered.expires) && remembered.expires > Date.now() && Array.isArray(remembered.items));
+    if (!rememberCart) localRemove(rememberKey);
+    const storedFavorites = localRead(favoritesKey, []);
+    const favorites = new Set((Array.isArray(storedFavorites) ? storedFavorites : []).filter(id => products.some(p => p.id === id)));
+    let favoritesOnly = false;
     function restoreCart() {
       try {
-        const saved = JSON.parse(sessionStorage.getItem(cartStorageKey) || '[]');
+        const session = sessionStorage.getItem(cartStorageKey);
+        const saved = session !== null ? JSON.parse(session) : rememberCart ? remembered.items : [];
         if (!Array.isArray(saved)) return [];
         return saved.map(item => {
           const product = products.find(entry => entry.id === item?.productId);
@@ -681,16 +719,14 @@
     const grid = document.getElementById('product-grid');
 
     function persistCart() {
-      try {
-        sessionStorage.setItem(cartStorageKey, JSON.stringify(cart.map(item => ({
-          productId: item.product.id,
-          variantId: item.variant?.id || null,
-          personalization: item.personalization,
-          quantity: item.quantity
-        }))));
-      } catch {
-        showToast('Nie udało się zachować koszyka po odświeżeniu strony.');
-      }
+      const items = cart.map(item => ({ productId: item.product.id, variantId: item.variant?.id || null, personalization: item.personalization, quantity: item.quantity }));
+      try { sessionStorage.setItem(cartStorageKey, JSON.stringify(items)); } catch {}
+      if (rememberCart) {
+        if (!localWrite(rememberKey, { expires: Date.now() + 30*86400000, items })) {
+          rememberCart = false; document.getElementById('remember-cart').checked = false;
+          showToast('Nie udało się zapisać koszyka na urządzeniu.');
+        }
+      } else localRemove(rememberKey);
     }
 
     function lowestPrice(product) {
@@ -700,7 +736,7 @@
     function productCard(product) {
       const priceLabel = product.variants ? `od ${money(lowestPrice(product))}` : money(product.price);
       return `<article class="product-card">
-        <div class="product-photo-wrap"><img class="product-photo" src="${photo(product.image)}" alt="${product.name}" loading="lazy">${product.badge ? `<span class="product-badge">${product.badge}</span>` : ''}</div>
+        <div class="product-photo-wrap"><img class="product-photo" src="${photo(product.image)}" alt="${product.name}" loading="lazy">${product.badge ? `<span class="product-badge">${product.badge}</span>` : ''}<button class="favorite-toggle" type="button" data-favorite="${product.id}" aria-pressed="${favorites.has(product.id)}" aria-label="Ulubione: ${product.name}">${favorites.has(product.id) ? '♥' : '♡'}</button></div>
         <div class="product-info"><div class="product-meta"><span>${product.groupName}</span><span>${product.variants ? `${product.variants.length} warianty` : product.occasions[0]}</span></div><h3>${product.name}</h3><p class="product-description">${product.description}</p><div class="product-buyline"><span class="product-price">${priceLabel}${product.oldPrice ? ` <del>${money(product.oldPrice)}</del>` : ''}</span><button class="text-link" type="button" data-product="${product.id}">Personalizuj</button></div></div>
       </article>`;
     }
@@ -715,11 +751,12 @@
         const matchesPrice = maxPrice === 'all' || lowestPrice(item) <= Number(maxPrice);
         const variantText = item.variants ? item.variants.map(variant => `${variant.name} ${variant.description}`).join(' ') : '';
         const matchesQuery = !query || `${item.name} ${item.groupName} ${item.description} ${item.occasions.join(' ')} ${variantText}`.toLocaleLowerCase('pl').includes(query);
-        return matchesCategory && matchesOccasion && matchesPrice && matchesQuery;
+        return (!favoritesOnly || favorites.has(item.id)) && matchesCategory && matchesOccasion && matchesPrice && matchesQuery;
       });
-      if (activeCategory === 'all' && occasion === 'all' && maxPrice === 'all' && !query) visible = visible.slice(0, 8);
+      if (!favoritesOnly && activeCategory === 'all' && occasion === 'all' && maxPrice === 'all' && !query) visible = visible.slice(0, 8);
       grid.innerHTML = visible.length ? visible.map(productCard).join('') : '<p class="empty-state">Nie znaleźliśmy produktów dla tych kryteriów. Zmień filtry i spróbuj ponownie.</p>';
-      document.getElementById('catalog-title').textContent = activeCategory === 'all' ? (query || occasion !== 'all' || maxPrice !== 'all' ? 'Wyniki wyszukiwania' : 'Najczęściej wybierane') : `Kolekcja: ${({ listy: 'Listy', butelki: 'Butelki z listami', zestawy: 'Zestawy prezentowe', wiersze: 'Wiersze' })[activeCategory]}`;
+      document.getElementById('favorites-count').textContent = favorites.size;
+      document.getElementById('catalog-title').textContent = favoritesOnly ? 'Twoje ulubione' : activeCategory === 'all' ? (query || occasion !== 'all' || maxPrice !== 'all' ? 'Wyniki wyszukiwania' : 'Najczęściej wybierane') : `Kolekcja: ${({ listy: 'Listy', butelki: 'Butelki z listami', zestawy: 'Zestawy prezentowe', wiersze: 'Wiersze' })[activeCategory]}`;
     }
 
     function showToast(message) {
@@ -845,6 +882,15 @@
     document.getElementById('price-filter').addEventListener('change', renderProducts);
 
     grid.addEventListener('click', event => {
+      const heart = event.target.closest('[data-favorite]');
+      if (heart) {
+        const id = heart.dataset.favorite;
+        if (favorites.has(id)) favorites.delete(id); else favorites.add(id);
+        if (!localWrite(favoritesKey, [...favorites])) showToast('Ulubione nie zostały zapisane na urządzeniu.');
+        renderProducts();
+        grid.querySelector('[data-favorite="' + id + '"]')?.focus();
+        return;
+      }
       const button = event.target.closest('[data-product]');
       if (button) openProduct(button.dataset.product);
     });
@@ -858,6 +904,7 @@
       const variant = activeProduct.variants?.find(item => item.id === personalization.variant) || null;
       const price = variant?.price ?? activeProduct.price;
       const match = cart.find(item => item.product.id === activeProduct.id && JSON.stringify(item.personalization) === JSON.stringify(personalization));
+      if (match && match.quantity >= 20 || !match && cart.length >= 30) { showToast('Osiągnięto limit koszyka.'); return; }
       if (match) match.quantity += 1;
       else cart.push({ product: activeProduct, variant, price, personalization, quantity: 1 });
       updateCart();
@@ -871,6 +918,7 @@
       const removeButton = event.target.closest('[data-remove]');
       if (quantityButton) {
         const item = cart[Number(quantityButton.dataset.index)];
+        if (!item || item.quantity + Number(quantityButton.dataset.qty) > 20) return;
         item.quantity += Number(quantityButton.dataset.qty);
         if (!item.quantity) cart.splice(Number(quantityButton.dataset.index), 1);
         updateCart();
@@ -969,6 +1017,46 @@
     });
     document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => document.getElementById(button.dataset.close).close()));
     document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); }));
+    const rememberCheckbox = document.getElementById('remember-cart');
+    rememberCheckbox.checked = rememberCart;
+    rememberCheckbox.addEventListener('change', () => { rememberCart = rememberCheckbox.checked; persistCart(); });
+    const favFilter = document.getElementById('favorites-filter');
+    favFilter.addEventListener('click', () => {
+      favoritesOnly = !favoritesOnly; favFilter.setAttribute('aria-pressed', String(favoritesOnly));
+      if (favoritesOnly) {
+        activeCategory = 'all'; document.getElementById('search-input').value = '';
+        document.getElementById('occasion-filter').value = 'all'; document.getElementById('price-filter').value = 'all';
+        document.querySelectorAll('[data-filter]').forEach(chip => chip.setAttribute('aria-pressed', String(chip.dataset.filter === 'all')));
+      }
+      renderProducts();
+    });
+    function bindPanel(toggleId, panelId) {
+      const toggle = document.getElementById(toggleId), panel = document.getElementById(panelId);
+      toggle.addEventListener('click', () => { panel.hidden = !panel.hidden; toggle.setAttribute('aria-expanded', String(!panel.hidden)); });
+    }
+    bindPanel('gift-toggle', 'gift-panel'); bindPanel('dates-toggle', 'dates-panel');
+    for (const product of products) {
+      const button = document.createElement('button'); button.type = 'button'; button.textContent = product.name;
+      button.addEventListener('click', () => openProduct(product.id)); document.getElementById('gift-choices').append(button);
+    }
+    document.getElementById('gift-cart').addEventListener('click', () => { updateCart(); document.getElementById('cart-dialog').showModal(); });
+    const storedDates = localRead(datesKey, []);
+    let importantDates = (Array.isArray(storedDates) ? storedDates : []).filter(d => typeof d?.label === 'string' && typeof d?.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.date)).slice(0,100);
+    function todayDate() { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+    function daysUntil(date) { const parts = date.split('-').map(Number); const t = todayDate(); return Math.round((Date.UTC(parts[0],parts[1]-1,parts[2])-Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()))/86400000); }
+    function renderDates() {
+      const list = document.getElementById('dates-list'); list.replaceChildren();
+      importantDates.sort((a,b) => a.date.localeCompare(b.date));
+      importantDates.forEach((entry,index) => { const li=document.createElement('li'), label=document.createElement('span'), remove=document.createElement('button'); const days=daysUntil(entry.date);
+        label.textContent=entry.label+' · '+entry.date+' · '+(days<0?'minęło':days===0?'dzisiaj':days+' dni'); remove.type='button'; remove.textContent='Usuń'; remove.addEventListener('click',()=>{importantDates.splice(index,1);saveDates();}); li.append(label,remove); list.append(li); });
+      const soon=importantDates.filter(d=>daysUntil(d.date)>=0&&daysUntil(d.date)<=14);
+      document.getElementById('dates-notice').textContent = soon.length ? 'Najbliższe okazje: '+soon.map(d=>d.label+' ('+d.date+')').join(', ') : importantDates.length ? 'Brak okazji w ciągu 14 dni.' : 'Nie dodano jeszcze dat.';
+    }
+    function saveDates() { const ok=localWrite(datesKey,importantDates);renderDates();if(!ok)showToast('Nie udało się zapisać dat na urządzeniu.'); }
+    document.getElementById('dates-form').addEventListener('submit', event=>{event.preventDefault();const f=event.currentTarget;const label=f.elements.label.value.trim(),date=f.elements.date.value;if(!label||!date||importantDates.length>=100)return;importantDates.push({label,date});saveDates();f.reset();});
+    document.getElementById('dates-clear').addEventListener('click',()=>{if(confirm('Usunąć wszystkie zapisane daty?')){importantDates=[];localRemove(datesKey);renderDates();}});
+    renderDates();
+    if(importantDates.some(d=>daysUntil(d.date)>=0&&daysUntil(d.date)<=14)) showToast('Masz ważną okazję w ciągu najbliższych 14 dni. Sprawdź kalendarz.');
     document.getElementById('current-year').textContent = new Date().getFullYear();
     renderProducts();
     updateCart();
