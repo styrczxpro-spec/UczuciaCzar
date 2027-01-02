@@ -5,23 +5,35 @@ const response = (body, status = 200) => new Response(JSON.stringify(body), {
 });
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+function inspectPublicConfig(env) {
+  const rawUrl = typeof env.SUPABASE_URL === 'string' ? env.SUPABASE_URL.trim() : '';
+  const key = typeof env.SUPABASE_ANON_KEY === 'string' ? env.SUPABASE_ANON_KEY.trim() : '';
+  if (!rawUrl) return { error: 'Brakuje zmiennej SUPABASE_URL w konfiguracji wdrożenia.' };
+  let url;
+  try { url = new URL(rawUrl); } catch { return { error: 'SUPABASE_URL ma nieprawidłowy format. Wymagany jest pełny adres HTTPS projektu.' }; }
+  if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || url.pathname !== '/') {
+    return { error: 'SUPABASE_URL musi być adresem głównym projektu HTTPS, bez dodatkowej ścieżki.' };
+  }
+  if (!key) return { error: 'Brakuje zmiennej SUPABASE_ANON_KEY w konfiguracji wdrożenia.' };
+  // Only public keys may be returned to the browser. Never return the service role or secret key.
+  let isPublic = /^sb_publishable_[A-Za-z0-9_-]+$/.test(key);
+  if (!isPublic && /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(key)) {
+    try {
+      const part = key.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+      isPublic = JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, '='))).role === 'anon';
+    } catch {}
+  }
+  if (!isPublic) return { error: 'SUPABASE_ANON_KEY ma nieprawidłowy format. Użyj klucza publicznego Publishable lub legacy anon.' };
+  return { config: { url: url.origin, key } };
+}
+
 function publicConfig(env) {
-  try {
-    const url = new URL(env.SUPABASE_URL);
-    if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) return null;
-    const key = env.SUPABASE_ANON_KEY || '';
-    // A server-side service key must never be published, even if configured by mistake.
-    if (!key.startsWith('sb_publishable_')) {
-      const part = key.split('.')[1];
-      if (!part || JSON.parse(atob(part.replace(/-/g,'+').replace(/_/g,'/'))).role !== 'anon') return null;
-    }
-    return { url: url.href.replace(/\/$/, ''), key };
-  } catch { return null; }
+  return inspectPublicConfig(env).config || null;
 }
 
 export function configResponse(env) {
-  const config = publicConfig(env);
-  return config ? response(config) : response({ error: 'Konta nie są jeszcze skonfigurowane.' }, 503);
+  const result = inspectPublicConfig(env);
+  return result.config ? response(result.config) : response({ error: result.error }, 503);
 }
 
 function quoted(value) { return '"' + value.replace(/\\/g,'\\\\').replace(/"/g,'\\"') + '"'; }
