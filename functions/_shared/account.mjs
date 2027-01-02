@@ -79,9 +79,22 @@ export async function accountOrders(request, env, fetcher = fetch) {
     const orders=await fetcher(ordersUrl+'?'+query,{headers});
     if (!orders.ok) {
       // Return only status categories, never upstream response text, keys or customer data.
-      console.warn('Supabase orders read failed:', orders.status);
+      // Classify known authentication failures without exposing provider response content.
+      const providerCode = orders.headers.get('sb-error-code') || '';
+      let providerMessage = '';
+      if (orders.status === 401 || orders.status === 403) {
+        try {
+          const info = await orders.json();
+          providerMessage = typeof info?.message === 'string' ? info.message.toLowerCase() : '';
+        } catch {}
+      }
+      const browserBlocked = /secret.*(?:browser|user.agent)|(?:browser|user.agent).*secret/.test(providerMessage);
+      const invalidKey = /invalid api key|invalid apikey|invalid jwt|jwt expired/.test(providerMessage);
+      const code = /^[A-Z0-9_]{3,80}$/.test(providerCode) ? providerCode : '';
+      const keyKind = secret.startsWith('sb_secret_') ? 'nowy secret' : secret.startsWith('eyJ') ? 'legacy JWT' : secret.startsWith('sb_publishable_') ? 'publiczny (nieprawidłowy dla backendu)' : 'nierozpoznany format';
+      console.warn('Supabase orders read failed:', orders.status, code, keyKind);
       const error = orders.status === 401
-        ? 'Supabase odrzucił klucz serwerowy (401). Sprawdź SUPABASE_SERVICE_ROLE_KEY w Cloudflare.'
+        ? 'Supabase odrzucił dostęp (401). Typ klucza: ' + keyKind + '. ' + (browserBlocked ? 'API rozpoznało żądanie jako przeglądarkowe.' : invalidKey ? 'API zgłasza nieprawidłowy lub wygasły klucz.' : 'Sprawdź klucz i konfigurację projektu.') + (code ? ' Kod: ' + code + '.' : '')
         : orders.status === 403
           ? 'Supabase odmówił dostępu do zamówień (403). Sprawdź klucz serwerowy i uprawnienia tabeli orders.'
           : orders.status === 404

@@ -4,6 +4,7 @@ export function supabaseServiceHeaders(key) {
   if (!value) throw new Error('Missing Supabase service key');
   return {
     apikey: value,
+    'User-Agent': 'UczuciaCzar-Backend/1.0',
     ...(value.startsWith('sb_secret_') ? {} : {Authorization: 'Bearer ' + value}),
     'Content-Type': 'application/json'
   };
