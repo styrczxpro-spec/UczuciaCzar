@@ -7,6 +7,6 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test tests/catalog.test.mjs"
+    "test": "node --test tests/catalog.test.mjs tests/account.test.mjs tests/storefront.test.mjs"
   }
 }

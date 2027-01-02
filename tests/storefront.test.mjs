@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { Script } from 'node:vm';
+import { execFileSync } from 'node:child_process';
+const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
+test('storefront inline scripts parse',()=>{for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Script(m[1]);});
+test('new storefront controls exist exactly once',()=>{for(const id of ['favorites-filter','favorites-count','gift-panel','gift-choices','dates-panel','dates-form','dates-list','remember-cart','product-grid'])assert.equal(html.split('id="'+id+'"').length,2,id);});
+test('account client JavaScript parses',()=>{execFileSync(process.execPath,['--check','shop-assets/account.js']);});
+test('hero assets and approved colors remain',()=>{assert(html.includes('src="assets/hero-cosmos.webp"'));assert(html.includes('id="hero-brand-u"'));assert(html.includes('background: #39266C'));});
