@@ -1,3 +1,4 @@
+import { supabaseServiceHeaders } from './_shared/supabase.mjs';
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
   headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
@@ -36,7 +37,7 @@ export default async (request, env = process.env) => {
 
     const query = `id=eq.${encodeURIComponent(orderId)}&stripe_session_id=eq.${encodeURIComponent(session.id)}`;
     const existingResponse = await fetch(`${supabaseUrl}/rest/v1/orders?${query}&select=payment_status`, {
-      headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` }
+      headers: supabaseServiceHeaders(supabaseKey)
     });
     if (!existingResponse.ok) return json({ error: 'Nie udało się odczytać zamówienia.' }, 502);
     const existingOrders = await existingResponse.json();
@@ -60,8 +61,7 @@ export default async (request, env = process.env) => {
     const saved = await fetch(`${supabaseUrl}/rest/v1/orders?${query}&payment_status=eq.pending`, {
       method: 'PATCH',
       headers: {
-        apikey: supabaseKey,
-        Authorization: `Bearer ${supabaseKey}`,
+        ...supabaseServiceHeaders(supabaseKey),
         'Content-Type': 'application/json',
         Prefer: 'return=representation'
       },

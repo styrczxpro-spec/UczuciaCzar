@@ -1,18 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { resolveCartItems } from './_shared/catalog.mjs';
+import { supabaseServiceHeaders } from './_shared/supabase.mjs';
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
   headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
 });
 
-function orderHeaders(key) {
-  return {
-    apikey: key,
-    Authorization: `Bearer ${key}`,
-    'Content-Type': 'application/json'
-  };
-}
+const orderHeaders = supabaseServiceHeaders;
 
 export default async (request, env = process.env) => {
   if (request.method !== 'POST') return json({ error: 'Niedozwolona metoda.' }, 405);

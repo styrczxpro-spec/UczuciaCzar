@@ -1,4 +1,5 @@
 import { listCatalog } from '../../netlify/functions/_shared/catalog.mjs';
+import { supabaseServiceHeaders } from '../../netlify/functions/_shared/supabase.mjs';
 
 const response = (body, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
@@ -48,7 +49,7 @@ export async function accountOrders(request, env, fetcher = fetch) {
   const token = request.headers.get('authorization') || '';
   if (!/^Bearer [^\s]{10,8192}$/.test(token)) return response({error:'Zaloguj się.'},401);
   const config = publicConfig(env);
-  const secret = env.SUPABASE_SERVICE_ROLE_KEY;
+  const secret = env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!config || !secret) return response({error:'Konta i zamówienia nie są jeszcze skonfigurowane.'},503);
   try {
     const auth = await fetcher(config.url + '/auth/v1/user', {headers:{apikey:config.key,Authorization:token}});
@@ -58,7 +59,7 @@ export async function accountOrders(request, env, fetcher = fetch) {
     const isAdmin = (env.ADMIN_USER_IDS || '').split(',').map(s=>s.trim().toLowerCase()).filter(s=>uuid.test(s)).includes(user.id.toLowerCase());
     const adminMode = target.searchParams.get('admin') === '1';
     if ((adminMode || request.method === 'PATCH') && !isAdmin) return response({error:'Brak uprawnień administratora.'},403);
-    const headers = {apikey:secret,Authorization:'Bearer '+secret,'Content-Type':'application/json'};
+    const headers = supabaseServiceHeaders(secret);
     const ordersUrl = config.url + '/rest/v1/orders';
     if (request.method === 'PATCH') {
       const raw=await request.text();
@@ -76,7 +77,18 @@ export async function accountOrders(request, env, fetcher = fetch) {
     const query=new URLSearchParams({select:adminMode?adminColumns:customerColumns,order:'created_at.desc,id.desc',limit:'51',offset:String(offset)});
     if (!adminMode) query.set('customer_email','eq.'+quoted(user.email));
     const orders=await fetcher(ordersUrl+'?'+query,{headers});
-    if(!orders.ok)return response({error:'Nie udało się pobrać zamówień.'},502);
+    if (!orders.ok) {
+      // Return only status categories, never upstream response text, keys or customer data.
+      console.warn('Supabase orders read failed:', orders.status);
+      const error = orders.status === 401
+        ? 'Supabase odrzucił klucz serwerowy (401). Sprawdź SUPABASE_SERVICE_ROLE_KEY w Cloudflare.'
+        : orders.status === 403
+          ? 'Supabase odmówił dostępu do zamówień (403). Sprawdź klucz serwerowy i uprawnienia tabeli orders.'
+          : orders.status === 404
+            ? 'Supabase nie znalazł tabeli orders w Data API (404).'
+            : 'Nie udało się pobrać zamówień z Supabase (HTTP ' + orders.status + ').';
+      return response({error},502);
+    }
     const rows=await orders.json();
     if(!Array.isArray(rows))return response({error:'Nieprawidłowa odpowiedź bazy.'},502);
     return response({admin:isAdmin,orders:rows.slice(0,50),hasMore:rows.length>50,...(adminMode?{catalog:listCatalog()}: {})});

@@ -58,3 +58,17 @@ test('rejects cross-origin status writes',async()=>{
   const r=await accountOrders(request('',{method:'PATCH',headers:{Origin:'https://other.example'},body:'{}'}),env,()=>{throw Error('must not fetch');});
   assert.equal(r.status,403);
 });
+
+test('new secret keys are sent only as apikey to Data API',async()=>{
+  const seen=[];
+  const r=await accountOrders(request(),{...env,SUPABASE_SERVICE_ROLE_KEY:' sb_secret_test_key '},mock(user,[],seen));
+  assert.equal(r.status,200);
+  assert.equal(seen[1].opts.headers.apikey,'sb_secret_test_key');
+  assert.equal(seen[1].opts.headers.Authorization,undefined);
+  assert.equal(seen[0].opts.headers.Authorization,'Bearer mock-session-token');
+});
+test('database authentication failure returns diagnostic without upstream body',async()=>{
+  const r=await accountOrders(request(),env,async u=>u.includes('/auth/v1/user')?answer(user):answer({message:'private upstream content'},401));
+  assert.equal(r.status,502);
+  const data=await r.json();assert.match(data.error,/401/);assert(!data.error.includes('private upstream content'));
+});
