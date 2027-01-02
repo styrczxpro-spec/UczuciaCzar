@@ -1,0 +1,19 @@
+name: Shop checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [shop-account-admin]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: npm run build
+      - run: test -s public/konto.html && test -s public/assets/account.js && test -s public/assets/hero-wordmark.png && test -s public/assets/hero-cosmos.webp
